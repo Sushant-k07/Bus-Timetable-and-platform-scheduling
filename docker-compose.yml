@@ -1,0 +1,41 @@
+# ==============================================================================
+# docker-compose.yml - PostgreSQL Setup for College Mini Project
+# Project: Constraint-Based Bus Timetable Scheduling (Engine E2)
+# ==============================================================================
+# What is this file?
+# Think of Docker as a clean virtual "lunchbox". Inside this lunchbox, we run
+# PostgreSQL without installing or configuring it on your Windows machine directly.
+#
+# Where do the user name and password come from?
+# Docker Compose automatically reads the ".env" file in this same folder and
+# replaces ${NAME} below with the value from that file. This keeps the password
+# out of the code (rule: no secrets in git). Copy .env.example to .env first.
+# ==============================================================================
+
+services:
+  bus_db:
+    image: postgres:16-alpine
+    container_name: bus_timetable_postgres
+    restart: always
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      # Maps port 5432 on your Windows PC to port 5432 inside Docker
+      - "${DB_PORT}:5432"
+    volumes:
+      # Persists data so if the container stops, your tables and rows are NOT lost
+      - postgres_data:/var/lib/postgresql/data
+      # Mounts the db/ folder into /db inside the container so you can run scripts easily
+      - ./db:/db
+    healthcheck:
+      # Lets us (and "docker compose ps") see when the database is ready to accept connections
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  postgres_data:
+    driver: local

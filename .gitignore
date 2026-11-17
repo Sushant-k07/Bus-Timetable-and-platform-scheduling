@@ -1,0 +1,20 @@
+# Installed libraries (re-created by "npm install")
+node_modules/
+
+# Secrets: real values live only in .env on each laptop. Share .env.example instead.
+.env
+
+# Build output
+frontend/dist/
+
+# Design documents are large binary files (up to 19 MB each) and stay on OneDrive.
+# Remove these lines if the team wants them inside git.
+*.pptx
+*.docx
+*.pdf
+*.png
+
+# Editor / OS junk
+.vscode/
+.DS_Store
+Thumbs.db

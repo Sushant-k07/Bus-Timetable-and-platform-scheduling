@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>S3 – Core Implementation | Bus Timetable Scheduling</title>
+<style>
+  :root {
+    --kle-blue: #1a3a6b;
+    --kle-gold: #c8a84b;
+    --accent: #2563eb;
+    --bg: #f0f4ff;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --success: #16a34a;
+    --warn: #d97706;
+    --danger: #dc2626;
+    --e1: #7c3aed; --e2: #0369a1; --e3: #047857; --e4: #c2410c;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); }
+
+  /* Header */
+  .header { background: linear-gradient(135deg, var(--kle-blue), #2d5fba); color: white; padding: 2rem; text-align: center; border-bottom: 4px solid var(--kle-gold); }
+  .header h1 { font-size: 1.8rem; font-weight: 700; }
+  .header p { margin-top: 0.4rem; color: #c8d8ff; font-size: 0.95rem; }
+  .sprint-badge { display: inline-block; background: var(--kle-gold); color: var(--kle-blue); font-weight: 700; padding: 0.3rem 1rem; border-radius: 20px; margin-top: 0.6rem; font-size: 0.85rem; letter-spacing: 1px; }
+
+  /* Nav Tabs */
+  .tabs { display: flex; gap: 0; background: var(--kle-blue); overflow-x: auto; }
+  .tab { padding: 0.9rem 1.4rem; color: #94b4e8; cursor: pointer; font-size: 0.88rem; font-weight: 600; border-bottom: 3px solid transparent; transition: all 0.2s; white-space: nowrap; }
+  .tab:hover { color: white; }
+  .tab.active { color: white; border-bottom-color: var(--kle-gold); background: rgba(255,255,255,0.08); }
+
+  /* Content */
+  .content { max-width: 1100px; margin: 2rem auto; padding: 0 1rem; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .section-title { font-size: 1.4rem; font-weight: 700; color: var(--kle-blue); margin-bottom: 0.4rem; }
+  .section-sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 1.5rem; }
+
+  /* Engine Cards */
+  .engine-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1.2rem; margin-bottom: 2rem; }
+  .engine-card { background: var(--card); border-radius: 12px; padding: 1.3rem; box-shadow: 0 2px 10px rgba(0,0,0,0.07); border-top: 4px solid; cursor: pointer; transition: transform 0.15s, box-shadow 0.15s; }
+  .engine-card:hover { transform: translateY(-3px); box-shadow: 0 6px 20px rgba(0,0,0,0.12); }
+  .engine-card.e1 { border-color: var(--e1); }
+  .engine-card.e2 { border-color: var(--e2); }
+  .engine-card.e3 { border-color: var(--e3); }
+  .engine-card.e4 { border-color: var(--e4); }
+  .engine-label { font-size: 0.75rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 0.4rem; }
+  .e1 .engine-label { color: var(--e1); }
+  .e2 .engine-label { color: var(--e2); }
+  .e3 .engine-label { color: var(--e3); }
+  .e4 .engine-label { color: var(--e4); }
+  .engine-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 0.3rem; }
+  .engine-card p { font-size: 0.82rem; color: var(--muted); line-height: 1.5; }
+  .engine-owner { margin-top: 0.8rem; font-size: 0.78rem; font-weight: 600; padding: 0.25rem 0.6rem; border-radius: 20px; display: inline-block; }
+  .e1 .engine-owner { background: #ede9fe; color: var(--e1); }
+  .e2 .engine-owner { background: #e0f2fe; color: var(--e2); }
+  .e3 .engine-owner { background: #d1fae5; color: var(--e3); }
+  .e4 .engine-owner { background: #fff7ed; color: var(--e4); }
+
+  /* DB Schema Explorer */
+  .schema-layout { display: grid; grid-template-columns: 220px 1fr; gap: 1.5rem; }
+  .table-list { background: var(--card); border-radius: 12px; padding: 1rem; box-shadow: 0 2px 8px rgba(0,0,0,0.07); height: fit-content; }
+  .table-list h4 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 0.8rem; }
+  .table-btn { width: 100%; text-align: left; padding: 0.5rem 0.75rem; border: none; background: none; cursor: pointer; border-radius: 8px; font-size: 0.85rem; color: var(--text); font-weight: 500; transition: background 0.15s; margin-bottom: 2px; }
+  .table-btn:hover { background: #e8f0ff; }
+  .table-btn.active { background: var(--accent); color: white; }
+  .table-detail { background: var(--card); border-radius: 12px; padding: 1.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.07); }
+  .table-detail h3 { font-size: 1.1rem; font-weight: 700; color: var(--kle-blue); margin-bottom: 0.4rem; }
+  .table-purpose { font-size: 0.85rem; color: var(--muted); margin-bottom: 1.2rem; padding: 0.5rem 0.75rem; background: #f8faff; border-left: 3px solid var(--accent); border-radius: 0 6px 6px 0; }
+  .col-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  .col-table th { background: var(--kle-blue); color: white; padding: 0.5rem 0.75rem; text-align: left; }
+  .col-table td { padding: 0.5rem 0.75rem; border-bottom: 1px solid #e8edf5; vertical-align: middle; }
+  .col-table tr:hover td { background: #f0f4ff; }
+  .pk-badge { background: #fef3c7; color: #92400e; font-size: 0.7rem; font-weight: 700; padding: 0.1rem 0.4rem; border-radius: 4px; margin-left: 4px; }
+  .fk-badge { background: #dbeafe; color: #1e40af; font-size: 0.7rem; font-weight: 700; padding: 0.1rem 0.4rem; border-radius: 4px; margin-left: 4px; }
+  .uq-badge { background: #fce7f3; color: #9d174d; font-size: 0.7rem; font-weight: 700; padding: 0.1rem 0.4rem; border-radius: 4px; margin-left: 4px; }
+  .type-pill { background: #f1f5f9; color: var(--muted); font-size: 0.75rem; padding: 0.15rem 0.5rem; border-radius: 20px; font-family: monospace; }
+
+  /* Conflict Visualizer */
+  .conflict-panel { background: var(--card); border-radius: 12px; padding: 1.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.07); margin-bottom: 1.5rem; }
+  .conflict-panel h3 { font-size: 1rem; font-weight: 700; margin-bottom: 1rem; color: var(--kle-blue); }
+  .trip-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.2rem; }
+  .trip-input-group { border: 2px solid #e2e8f0; border-radius: 10px; padding: 1rem; }
+  .trip-input-group h4 { font-size: 0.85rem; font-weight: 700; margin-bottom: 0.8rem; }
+  .trip-input-group label { font-size: 0.8rem; color: var(--muted); display: block; margin-bottom: 0.25rem; margin-top: 0.6rem; }
+  .trip-input-group input, .trip-input-group select { width: 100%; padding: 0.4rem 0.6rem; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 0.85rem; }
+  .check-btn { background: var(--kle-blue); color: white; border: none; padding: 0.7rem 2rem; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.9rem; transition: background 0.2s; }
+  .check-btn:hover { background: var(--accent); }
+  .conflict-result { margin-top: 1rem; padding: 1rem 1.2rem; border-radius: 10px; font-weight: 600; font-size: 0.95rem; display: none; }
+  .conflict-result.conflict { background: #fef2f2; border: 1px solid #fca5a5; color: var(--danger); }
+  .conflict-result.no-conflict { background: #f0fdf4; border: 1px solid #86efac; color: var(--success); }
+  .timeline-vis { margin-top: 1rem; display: none; }
+  .timeline-label { font-size: 0.75rem; color: var(--muted); margin-bottom: 0.4rem; font-weight: 600; }
+  .timeline-track { position: relative; height: 32px; background: #f1f5f9; border-radius: 6px; margin-bottom: 10px; overflow: visible; }
+  .timeline-bar { position: absolute; top: 4px; height: 24px; border-radius: 4px; display: flex; align-items: center; padding: 0 8px; font-size: 0.75rem; font-weight: 600; color: white; }
+
+  /* Sprint Progress */
+  .sprint-table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.07); font-size: 0.85rem; }
+  .sprint-table th { background: var(--kle-blue); color: white; padding: 0.7rem 1rem; text-align: left; }
+  .sprint-table td { padding: 0.65rem 1rem; border-bottom: 1px solid #f0f4ff; vertical-align: middle; }
+  .sprint-table tr:hover td { background: #f8faff; }
+  .status-done { background: #dcfce7; color: #15803d; padding: 0.2rem 0.6rem; border-radius: 20px; font-size: 0.75rem; font-weight: 700; }
+  .status-wip { background: #fef9c3; color: #854d0e; padding: 0.2rem 0.6rem; border-radius: 20px; font-size: 0.75rem; font-weight: 700; }
+  .status-todo { background: #f1f5f9; color: var(--muted); padding: 0.2rem 0.6rem; border-radius: 20px; font-size: 0.75rem; font-weight: 700; }
+
+  .algo-box { background: #0f172a; border-radius: 10px; padding: 1.2rem; font-family: 'Cascadia Code', 'Consolas', monospace; font-size: 0.8rem; color: #94a3b8; overflow-x: auto; margin-top: 1rem; }
+  .algo-box .kw { color: #93c5fd; } .algo-box .fn { color: #67e8f9; } .algo-box .cm { color: #475569; font-style: italic; }
+  .algo-box .st { color: #86efac; } .algo-box .nm { color: #fbbf24; }
+
+  footer { text-align: center; padding: 2rem; color: var(--muted); font-size: 0.8rem; border-top: 1px solid #e2e8f0; margin-top: 3rem; }
+
+  @media (max-width: 700px) {
+    .schema-layout { grid-template-columns: 1fr; }
+    .trip-inputs { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <p style="font-size:0.8rem;letter-spacing:2px;text-transform:uppercase;color:#a8c0ff;">KLE Technological University · Team 3 · CSE</p>
+  <h1>🚌 Constraint-Based Bus Timetable Scheduling</h1>
+  <p>E1 Scheduling · E2 Database · E3 Concurrency · E4 Web & Real-Time</p>
+  <div class="sprint-badge">S3 — CORE IMPLEMENTATION</div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="showPanel('overview')">📋 Overview</div>
+  <div class="tab" onclick="showPanel('schema')">🗄️ DB Schema Explorer</div>
+  <div class="tab" onclick="showPanel('conflict')">⚡ Conflict Detector</div>
+  <div class="tab" onclick="showPanel('algorithms')">🧮 Algorithms</div>
+  <div class="tab" onclick="showPanel('progress')">📈 Sprint Progress</div>
+</div>
+
+<div class="content">
+
+  <!-- OVERVIEW PANEL -->
+  <div class="panel active" id="panel-overview">
+    <div class="section-title">S3 Sprint Goal</div>
+    <div class="section-sub">Build the core logic of all 4 engines independently with unit-testable functions. No integration yet — just the guts of each engine working standalone.</div>
+
+    <div class="engine-grid">
+      <div class="engine-card e1">
+        <div class="engine-label">Engine 1</div>
+        <h3>DSA Scheduling Engine</h3>
+        <p>Conflict detection via interval overlap. Min-heap for replacement bus ranking. BFS for delay propagation through trip dependency graph.</p>
+        <span class="engine-owner">Siddalingesh Halyal · 01FE24BCS011</span>
+      </div>
+      <div class="engine-card e2">
+        <div class="engine-label">Engine 2</div>
+        <h3>Database Management Engine</h3>
+        <p>PostgreSQL schema with 11 normalized tables. ACID transactions. Row-level locking via SELECT FOR UPDATE. Stored procedures: book_seat, commit_schedule.</p>
+        <span class="engine-owner">Sushant Kulkarni · 01FE24BCS008</span>
+      </div>
+      <div class="engine-card e3">
+        <div class="engine-label">Engine 3</div>
+        <h3>OS Resource & Concurrency Engine</h3>
+        <p>Mutual exclusion per seat/resource. EDF priority queue for conflict events. Producer-consumer bounded queue for conductor check-in events.</p>
+        <span class="engine-owner">Satvik TM · 01FE24BCS039</span>
+      </div>
+      <div class="engine-card e4">
+        <div class="engine-label">Engine 4</div>
+        <h3>Web & Real-Time Module</h3>
+        <p>REST API skeleton with role-based middleware. WebSocket channel setup for operator dashboard and passenger tracking. 3 role dashboards (Passenger / Conductor / Operator).</p>
+        <span class="engine-owner">Goutham R · 01FE24BCS078</span>
+      </div>
+    </div>
+
+    <div class="section-title">What S3 Delivers</div>
+    <div class="section-sub">By end of Sprint 3, each engine should produce independently testable output</div>
+    <table class="sprint-table" style="margin-bottom:2rem;">
+      <thead><tr><th>Engine</th><th>S3 Deliverable</th><th>Test to pass</th></tr></thead>
+      <tbody>
+        <tr><td><strong>E1</strong></td><td>Conflict detection + bus-ranking on in-memory sample data</td><td>Overlap check for 20 trips; heap returns minimum-disruption bus first</td></tr>
+        <tr><td><strong>E2</strong></td><td>All 11 tables created; book_seat procedure runs; UNIQUE constraint tested</td><td>Double-booking attempt returns error; rollback leaves no partial record</td></tr>
+        <tr><td><strong>E3</strong></td><td>Mutex lock per seat; EDF queue prioritizes shorter deadline first</td><td>50 concurrent threads → exactly 1 books the seat</td></tr>
+        <tr><td><strong>E4</strong></td><td>All REST endpoints return mock data; role check blocks wrong role</td><td>Passenger cannot POST to /api/trips/{id}/feedback → 403</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- SCHEMA PANEL -->
+  <div class="panel" id="panel-schema">
+    <div class="section-title">Database Schema Explorer</div>
+    <div class="section-sub">Click any table to explore its columns, data types, and constraints. Engine E2 owns all tables.</div>
+    <div class="schema-layout">
+      <div class="table-list">
+        <h4>Tables (11)</h4>
+        <button class="table-btn active" onclick="showTable('users')">👤 users</button>
+        <button class="table-btn" onclick="showTable('conductors')">🎫 conductors</button>
+        <button class="table-btn" onclick="showTable('stops')">📍 stops</button>
+        <button class="table-btn" onclick="showTable('routes')">🛣️ routes</button>
+        <button class="table-btn" onclick="showTable('route_stops')">📋 route_stops</button>
+        <button class="table-btn" onclick="showTable('buses')">🚌 buses</button>
+        <button class="table-btn" onclick="showTable('drivers')">🧑‍✈️ drivers</button>
+        <button class="table-btn" onclick="showTable('platforms')">🏛️ platforms</button>
+        <button class="table-btn" onclick="showTable('trips')">🗓️ trips</button>
+        <button class="table-btn" onclick="showTable('bookings')">🎟️ bookings</button>
+        <button class="table-btn" onclick="showTable('disruption_events')">⚠️ disruption_events</button>
+      </div>
+      <div class="table-detail" id="table-detail">
+        <!-- filled by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- CONFLICT PANEL -->
+  <div class="panel" id="panel-conflict">
+    <div class="section-title">Conflict Detection Demo (E1)</div>
+    <div class="section-sub">Enter two trips for the same bus. The engine checks if their time windows overlap — O(1) interval overlap check.</div>
+
+    <div class="conflict-panel">
+      <h3>⚡ Interval Overlap Detector</h3>
+      <div class="trip-inputs">
+        <div class="trip-input-group">
+          <h4 style="color:var(--e1)">Trip A</h4>
+          <label>Bus ID</label>
+          <select id="busA"><option>BUS-101</option><option>BUS-102</option><option>BUS-103</option></select>
+          <label>Departure Time</label>
+          <input type="time" id="depA" value="08:00">
+          <label>Arrival Time</label>
+          <input type="time" id="arrA" value="10:30">
+          <label>Route</label>
+          <select id="routeA"><option>Hubli → Dharwad</option><option>Dharwad → Gadag</option><option>Hubli → Gadag</option></select>
+        </div>
+        <div class="trip-input-group">
+          <h4 style="color:var(--e1)">Trip B</h4>
+          <label>Bus ID</label>
+          <select id="busB"><option>BUS-101</option><option>BUS-102</option><option>BUS-103</option></select>
+          <label>Departure Time</label>
+          <input type="time" id="depB" value="09:45">
+          <label>Arrival Time</label>
+          <input type="time" id="arrB" value="12:00">
+          <label>Route</label>
+          <select id="routeB"><option>Dharwad → Gadag</option><option>Hubli → Dharwad</option><option>Hubli → Gadag</option></select>
+        </div>
+      </div>
+      <button class="check-btn" onclick="checkConflict()">🔍 Check for Conflict</button>
+      <div class="conflict-result" id="conflict-result"></div>
+      <div class="timeline-vis" id="timeline-vis">
+        <div class="timeline-label">Trip A</div>
+        <div class="timeline-track"><div class="timeline-bar" id="bar-a" style="background:#7c3aed;"></div></div>
+        <div class="timeline-label">Trip B</div>
+        <div class="timeline-track"><div class="timeline-bar" id="bar-b" style="background:#0369a1;"></div></div>
+      </div>
+    </div>
+
+    <div class="conflict-panel">
+      <h3>🏆 Bus Replacement Ranking (Min-Heap)</h3>
+      <div style="margin-bottom:0.8rem;font-size:0.85rem;color:var(--muted);">When a breakdown occurs, E1 ranks replacement buses by minimum disruption score. Click a bus to see it selected.</div>
+      <div id="heap-vis" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:0.8rem;"></div>
+      <button class="check-btn" style="margin-top:1rem;" onclick="buildHeap()">🔄 Simulate Replacement Ranking</button>
+    </div>
+  </div>
+
+  <!-- ALGORITHMS PANEL -->
+  <div class="panel" id="panel-algorithms">
+    <div class="section-title">Core Algorithms & Data Structures</div>
+    <div class="section-sub">Technical mechanisms used in each engine with pseudocode</div>
+
+    <div class="engine-grid">
+      <div class="engine-card e1" style="cursor:default;">
+        <div class="engine-label">E1 — Scheduling</div>
+        <h3>Hash Map + Interval Overlap</h3>
+        <p>O(1) lookup by bus_id. Overlap: depA &lt; arrB AND depB &lt; arrA</p>
+      </div>
+      <div class="engine-card e1" style="cursor:default;">
+        <div class="engine-label">E1 — Scheduling</div>
+        <h3>Min-Heap Priority Queue</h3>
+        <p>Rank replacement buses by disruption score. O(log n) extract-min.</p>
+      </div>
+      <div class="engine-card e1" style="cursor:default;">
+        <div class="engine-label">E1 — Scheduling</div>
+        <h3>BFS Delay Propagation</h3>
+        <p>Trip dependency graph. BFS from delayed trip finds all downstream trips. O(V+E).</p>
+      </div>
+      <div class="engine-card e2" style="cursor:default;">
+        <div class="engine-label">E2 — Database</div>
+        <h3>ACID Transactions</h3>
+        <p>BEGIN → SELECT FOR UPDATE → INSERT → COMMIT/ROLLBACK. Unique constraint on (trip_id, seat_no).</p>
+      </div>
+      <div class="engine-card e3" style="cursor:default;">
+        <div class="engine-label">E3 — Concurrency</div>
+        <h3>Mutex + EDF Queue</h3>
+        <p>Mutual exclusion per (trip_id, seat_no). Earliest Deadline First for conflict events.</p>
+      </div>
+      <div class="engine-card e4" style="cursor:default;">
+        <div class="engine-label">E4 — Web</div>
+        <h3>State + Observer Pattern</h3>
+        <p>Trip state machine (Scheduled→Running→Delayed→…). WebSocket observer pushes updates to all subscribers.</p>
+      </div>
+    </div>
+
+    <div class="algo-box">
+<span class="cm">// E1: Interval Overlap Detection (O(1))</span>
+<span class="kw">function</span> <span class="fn">hasConflict</span>(tripA, tripB):
+    <span class="kw">if</span> tripA.bus_id != tripB.bus_id:
+        <span class="kw">return</span> <span class="nm">false</span>              <span class="cm">// Different buses → no conflict</span>
+    <span class="kw">return</span> tripA.dep &lt; tripB.arr <span class="kw">AND</span> tripB.dep &lt; tripA.arr
+
+<span class="cm">// E1: BFS Delay Propagation</span>
+<span class="kw">function</span> <span class="fn">propagateDelay</span>(startTrip, delayMin, graph):
+    queue = [startTrip]
+    visited = {}
+    affected = []
+    <span class="kw">while</span> queue <span class="kw">not</span> empty:
+        trip = queue.dequeue()
+        <span class="kw">for</span> next_trip <span class="kw">in</span> graph.neighbors(trip):
+            <span class="kw">if</span> next_trip <span class="kw">not in</span> visited:
+                next_trip.delay += delayMin
+                affected.append(next_trip)
+                queue.enqueue(next_trip)
+                visited.add(next_trip)
+    <span class="kw">return</span> affected
+
+<span class="cm">// E2: Atomic Seat Booking (PostgreSQL)</span>
+<span class="st">BEGIN</span>;
+  <span class="st">SELECT</span> * <span class="st">FROM</span> bookings
+    <span class="st">WHERE</span> trip_id = $1 <span class="st">AND</span> seat_no = $2
+    <span class="st">FOR UPDATE</span>;                 <span class="cm">-- row-level lock</span>
+  <span class="kw">if</span> row_exists: <span class="st">ROLLBACK</span>;    <span class="cm">-- seat taken</span>
+  <span class="st">INSERT INTO</span> bookings (...) <span class="st">VALUES</span> (...);
+<span class="st">COMMIT</span>;
+
+<span class="cm">// E3: EDF Priority Queue (Earliest Deadline First)</span>
+<span class="kw">class</span> <span class="fn">ConflictQueue</span>:
+    heap = MinHeap(key=event.deadline)
+    <span class="kw">function</span> <span class="fn">enqueue</span>(event): heap.push(event)
+    <span class="kw">function</span> <span class="fn">dequeue</span>():   <span class="kw">return</span> heap.pop()   <span class="cm">// O(log n)</span>
+    </div>
+  </div>
+
+  <!-- PROGRESS PANEL -->
+  <div class="panel" id="panel-progress">
+    <div class="section-title">S3 Sprint Backlog & Progress</div>
+    <div class="section-sub">Week-by-week task tracking for all 4 engines during Sprint 3 implementation phase</div>
+    <table class="sprint-table">
+      <thead><tr><th>Task</th><th>Engine</th><th>Owner</th><th>Week</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>Conflict detection (interval overlap)</td><td>E1</td><td>Siddalingesh</td><td>Week 10</td><td><span class="status-done">✅ Done</span></td></tr>
+        <tr><td>Min-heap bus ranking + greedy selection</td><td>E1</td><td>Siddalingesh</td><td>Week 10</td><td><span class="status-done">✅ Done</span></td></tr>
+        <tr><td>BFS delay propagation on trip graph</td><td>E1</td><td>Siddalingesh</td><td>Week 11</td><td><span class="status-wip">🔄 In Progress</span></td></tr>
+        <tr><td>Platform conflict graph colouring</td><td>E1</td><td>Siddalingesh</td><td>Week 11</td><td><span class="status-todo">📋 Planned</span></td></tr>
+        <tr><td>PostgreSQL schema (all 11 tables + DDL)</td><td>E2</td><td>Sushant</td><td>Week 10</td><td><span class="status-done">✅ Done</span></td></tr>
+        <tr><td>book_seat stored procedure + rollback test</td><td>E2</td><td>Sushant</td><td>Week 10</td><td><span class="status-done">✅ Done</span></td></tr>
+        <tr><td>UNIQUE(trip_id, seat_no) constraint test</td><td>E2</td><td>Sushant</td><td>Week 10</td><td><span class="status-done">✅ Done</span></td></tr>
+        <tr><td>commit_schedule transaction + indexes</td><td>E2</td><td>Sushant</td><td>Week 11</td><td><span class="status-wip">🔄 In Progress</span></td></tr>
+        <tr><td>Mutex lock per (trip_id, seat_no)</td><td>E3</td><td>Satvik</td><td>Week 10</td><td><span class="status-done">✅ Done</span></td></tr>
+        <tr><td>EDF priority queue for conflict events</td><td>E3</td><td>Satvik</td><td>Week 11</td><td><span class="status-wip">🔄 In Progress</span></td></tr>
+        <tr><td>Producer-consumer queue (conductor events)</td><td>E3</td><td>Satvik</td><td>Week 11</td><td><span class="status-todo">📋 Planned</span></td></tr>
+        <tr><td>REST API routes + role middleware</td><td>E4</td><td>Goutham</td><td>Week 10</td><td><span class="status-done">✅ Done</span></td></tr>
+        <tr><td>WebSocket channel setup (trip, dashboard)</td><td>E4</td><td>Goutham</td><td>Week 11</td><td><span class="status-wip">🔄 In Progress</span></td></tr>
+        <tr><td>Passenger / Conductor / Operator dashboards</td><td>E4</td><td>Goutham</td><td>Week 11-12</td><td><span class="status-todo">📋 Planned</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+<footer>Constraint-Based Bus Timetable Scheduling · Team 3 · KLE Technological University · CSE · 2024–25</footer>
+
+<script>
+// Tab switching
+function showPanel(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// Schema data
+const schemas = {
+  users: {
+    purpose: "Login accounts for Passenger, Conductor, and Operator roles. Passwords stored as bcrypt hashes. Only the server connects to the DB — no direct user DB access.",
+    cols: [
+      {name:"user_id", type:"SERIAL", badges:["PK"], desc:"Auto-incrementing primary key"},
+      {name:"name", type:"VARCHAR(100)", badges:[], desc:"Full name of user"},
+      {name:"email", type:"VARCHAR(100)", badges:["UQ"], desc:"Login email (unique across all users)"},
+      {name:"password_hash", type:"TEXT", badges:[], desc:"bcrypt hash — never store plaintext"},
+      {name:"role", type:"ENUM", badges:[], desc:"PASSENGER | CONDUCTOR | OPERATOR"},
+      {name:"created_at", type:"TIMESTAMP", badges:[], desc:"Account creation timestamp"},
+    ]
+  },
+  conductors: {
+    purpose: "Conductor profile linked to their user account. Assigned to trips. Status tracks availability.",
+    cols: [
+      {name:"conductor_id", type:"SERIAL", badges:["PK"], desc:"Auto-incrementing primary key"},
+      {name:"user_id", type:"INT", badges:["FK","UQ"], desc:"Links to users.user_id (1-to-1)"},
+      {name:"employee_number", type:"VARCHAR(50)", badges:["UQ"], desc:"Employee number (must be unique)"},
+      {name:"status", type:"ENUM", badges:[], desc:"ACTIVE | ON_LEAVE | SUSPENDED"},
+    ]
+  },
+  stops: {
+    purpose: "Bus stop master data. Referenced by route_stops to build route sequences. Used for check-in validation.",
+    cols: [
+      {name:"stop_id", type:"SERIAL", badges:["PK"], desc:"Auto-incrementing primary key"},
+      {name:"stop_name", type:"VARCHAR(100)", badges:[], desc:"Name of the bus stop"},
+      {name:"city", type:"VARCHAR(100)", badges:[], desc:"City where the stop is located"},
+    ]
+  },
+  routes: {
+    purpose: "Route definitions with source and destination stops. One route has many trips over time.",
+    cols: [
+      {name:"route_id", type:"SERIAL", badges:["PK"], desc:"Auto-incrementing primary key"},
+      {name:"route_name", type:"VARCHAR(100)", badges:[], desc:"Display name e.g. 'Hubli → Dharwad'"},
+      {name:"source_stop_id", type:"INT", badges:["FK"], desc:"FK → stops.stop_id (origin)"},
+      {name:"dest_stop_id", type:"INT", badges:["FK"], desc:"FK → stops.stop_id (destination)"},
+      {name:"distance_km", type:"NUMERIC(6,2)", badges:[], desc:"Total route distance in km"},
+    ]
+  },
+  route_stops: {
+    purpose: "Ordered list of stops on a route with scheduled time offsets from trip departure. Used by E3 to validate conductor check-ins and compute delay.",
+    cols: [
+      {name:"route_id", type:"INT", badges:["PK","FK"], desc:"Composite PK part 1; FK → routes"},
+      {name:"stop_order", type:"INT", badges:["PK"], desc:"Composite PK part 2; 1=first, 2=second…"},
+      {name:"stop_id", type:"INT", badges:["FK","UQ"], desc:"FK → stops; unique per route"},
+      {name:"sched_offset_min", type:"INT", badges:[], desc:"Minutes after trip departure at this stop"},
+    ]
+  },
+  buses: {
+    purpose: "Bus resource master. Must not be assigned to two overlapping trips (enforced by E1 conflict detection).",
+    cols: [
+      {name:"bus_id", type:"SERIAL", badges:["PK"], desc:"Auto-incrementing primary key"},
+      {name:"reg_no", type:"VARCHAR(30)", badges:["UQ"], desc:"Registration number (unique)"},
+      {name:"capacity", type:"INT", badges:[], desc:"Seating capacity (e.g. 42, 54)"},
+      {name:"bus_type", type:"VARCHAR(50)", badges:[], desc:"EXPRESS | ORDINARY | SLEEPER"},
+      {name:"operational_status", type:"ENUM", badges:[], desc:"AVAILABLE | IN_TRANSIT | MAINTENANCE | BREAKDOWN"},
+    ]
+  },
+  drivers: {
+    purpose: "Driver resource master. Like buses, drivers cannot be double-assigned to overlapping trips.",
+    cols: [
+      {name:"driver_id", type:"SERIAL", badges:["PK"], desc:"Auto-incrementing primary key"},
+      {name:"driver_name", type:"VARCHAR(100)", badges:[], desc:"Full name"},
+      {name:"employee_number", type:"VARCHAR(50)", badges:["UQ"], desc:"Unique employee number"},
+      {name:"driver_status", type:"ENUM", badges:[], desc:"AVAILABLE | ASSIGNED | OFF_DUTY"},
+    ]
+  },
+  platforms: {
+    purpose: "Platform resource. E1 uses graph colouring to ensure two trips don't share a platform at the same time.",
+    cols: [
+      {name:"platform_id", type:"SERIAL", badges:["PK"], desc:"Auto-incrementing primary key"},
+      {name:"platform_code", type:"VARCHAR(20)", badges:["UQ"], desc:"e.g. PF-1, PF-2"},
+      {name:"terminal_name", type:"VARCHAR(100)", badges:[], desc:"Terminal or depot name"},
+    ]
+  },
+  trips: {
+    purpose: "Core operational timetable record. Links all resources (bus, driver, conductor, platform) to a route at a specific time. The central table all other tables reference.",
+    cols: [
+      {name:"trip_id", type:"SERIAL", badges:["PK"], desc:"Auto-incrementing primary key"},
+      {name:"route_id", type:"INT", badges:["FK"], desc:"FK → routes.route_id"},
+      {name:"bus_id", type:"INT", badges:["FK"], desc:"FK → buses.bus_id"},
+      {name:"driver_id", type:"INT", badges:["FK"], desc:"FK → drivers.driver_id"},
+      {name:"conductor_id", type:"INT", badges:["FK"], desc:"FK → conductors.conductor_id"},
+      {name:"platform_id", type:"INT", badges:["FK"], desc:"FK → platforms.platform_id"},
+      {name:"sched_dep", type:"TIMESTAMP", badges:[], desc:"Scheduled departure datetime"},
+      {name:"sched_arr", type:"TIMESTAMP", badges:[], desc:"Scheduled arrival datetime"},
+      {name:"actual_dep", type:"TIMESTAMP", badges:[], desc:"Actual departure (NULL until departed)"},
+      {name:"actual_arr", type:"TIMESTAMP", badges:[], desc:"Actual arrival (NULL until arrived)"},
+      {name:"status", type:"ENUM", badges:[], desc:"SCHEDULED | RUNNING | DELAYED | BREAKDOWN | COMPLETED | CANCELLED"},
+      {name:"delay_min", type:"INT", badges:[], desc:"Current delay in minutes (default 0)"},
+    ]
+  },
+  bookings: {
+    purpose: "Seat reservation for both ONLINE and ON_SPOT channels. The critical UNIQUE(trip_id, seat_no) constraint prevents double-booking at the database level. client_request_id ensures idempotency for offline sync.",
+    cols: [
+      {name:"booking_id", type:"BIGSERIAL", badges:["PK"], desc:"Auto-incrementing primary key"},
+      {name:"trip_id", type:"INT", badges:["FK"], desc:"FK → trips.trip_id"},
+      {name:"seat_no", type:"INT", badges:[], desc:"Seat number on the bus"},
+      {name:"user_id", type:"INT", badges:["FK"], desc:"FK → users.user_id (NULL for ON_SPOT)"},
+      {name:"passenger_name", type:"VARCHAR(100)", badges:[], desc:"Passenger full name"},
+      {name:"channel", type:"ENUM", badges:[], desc:"ONLINE | ON_SPOT"},
+      {name:"conductor_id", type:"INT", badges:["FK"], desc:"FK → conductors (NULL for ONLINE)"},
+      {name:"fare", type:"NUMERIC(8,2)", badges:[], desc:"Ticket fare amount"},
+      {name:"status", type:"ENUM", badges:[], desc:"CONFIRMED | REJECTED | CANCELLED | COMPLETED"},
+      {name:"client_request_id", type:"VARCHAR(64)", badges:["UQ"], desc:"Idempotency key — prevents duplicate on retry"},
+      {name:"created_at", type:"TIMESTAMP", badges:[], desc:"Booking creation timestamp"},
+      {name:"— CONSTRAINT —", type:"UNIQUE", badges:["UQ"], desc:"UNIQUE(trip_id, seat_no) — the core double-booking guard"},
+    ]
+  },
+  disruption_events: {
+    purpose: "Records breakdown/delay events reported by conductor or detected automatically. Handed to E1 for rescheduling after operator approval.",
+    cols: [
+      {name:"event_id", type:"SERIAL", badges:["PK"], desc:"Auto-incrementing primary key"},
+      {name:"trip_id", type:"INT", badges:["FK"], desc:"FK → trips.trip_id"},
+      {name:"feedback_id", type:"INT", badges:["FK"], desc:"FK → feedback.feedback_id (optional)"},
+      {name:"source", type:"VARCHAR(50)", badges:[], desc:"CONDUCTOR | OPERATOR | SYSTEM"},
+      {name:"type", type:"ENUM", badges:[], desc:"BREAKDOWN | EXCESSIVE_DELAY | ACCIDENT"},
+      {name:"status", type:"ENUM", badges:[], desc:"PENDING | IN_PROGRESS | RESOLVED | CANCELLED"},
+      {name:"reported_at", type:"TIMESTAMP", badges:[], desc:"When the event was reported"},
+      {name:"remark", type:"TEXT", badges:[], desc:"Optional text details from reporter"},
+    ]
+  }
+};
+
+function showTable(name) {
+  document.querySelectorAll('.table-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  const s = schemas[name];
+  const badges = c => c.badges.map(b => `<span class="${b.toLowerCase()}-badge">${b}</span>`).join('');
+  document.getElementById('table-detail').innerHTML = `
+    <h3>📋 ${name.toUpperCase()}</h3>
+    <div class="table-purpose">${s.purpose}</div>
+    <table class="col-table">
+      <thead><tr><th>Column</th><th>Type</th><th>Description</th></tr></thead>
+      <tbody>${s.cols.map(c => `
+        <tr>
+          <td><code>${c.name}</code>${badges(c)}</td>
+          <td><span class="type-pill">${c.type}</span></td>
+          <td style="font-size:0.82rem;color:var(--muted)">${c.desc}</td>
+        </tr>`).join('')}
+      </tbody>
+    </table>`;
+}
+showTable('users');
+
+// Conflict detection
+function timeToMin(t) { const [h,m]=t.split(':').map(Number); return h*60+m; }
+function checkConflict() {
+  const busA = document.getElementById('busA').value;
+  const busB = document.getElementById('busB').value;
+  const dA = timeToMin(document.getElementById('depA').value);
+  const aA = timeToMin(document.getElementById('arrA').value);
+  const dB = timeToMin(document.getElementById('depB').value);
+  const aB = timeToMin(document.getElementById('arrB').value);
+  const result = document.getElementById('conflict-result');
+  const vis = document.getElementById('timeline-vis');
+  result.style.display = 'block';
+  vis.style.display = 'block';
+  if (busA !== busB) {
+    result.className = 'conflict-result no-conflict';
+    result.innerHTML = `✅ <strong>No Conflict</strong> — Trips are on different buses (${busA} vs ${busB}). No scheduling conflict.`;
+  } else if (dA < aB && dB < aA) {
+    result.className = 'conflict-result conflict';
+    const overlap = Math.min(aA,aB) - Math.max(dA,dB);
+    result.innerHTML = `⚠️ <strong>CONFLICT DETECTED</strong> — Both trips use ${busA}. Overlap = ${overlap} minutes (${Math.max(dA,dB)/60|0}:${String(Math.max(dA,dB)%60).padStart(2,'0')} – ${Math.min(aA,aB)/60|0}:${String(Math.min(aA,aB)%60).padStart(2,'0')}). E1 must find a replacement bus!`;
+  } else {
+    result.className = 'conflict-result no-conflict';
+    result.innerHTML = `✅ <strong>No Conflict</strong> — Both trips use ${busA} but their time windows don't overlap. Schedule is valid.`;
+  }
+  // Timeline
+  const totalMin = Math.max(aA, aB) + 30;
+  const pct = m => (m / totalMin * 100).toFixed(1) + '%';
+  document.getElementById('bar-a').style.left = pct(dA);
+  document.getElementById('bar-a').style.width = pct(aA-dA);
+  document.getElementById('bar-a').textContent = document.getElementById('routeA').value.split(' → ')[0];
+  document.getElementById('bar-b').style.left = pct(dB);
+  document.getElementById('bar-b').style.width = pct(aB-dB);
+  document.getElementById('bar-b').textContent = document.getElementById('routeB').value.split(' → ')[0];
+}
+
+// Min-heap bus replacement
+function buildHeap() {
+  const buses = [
+    {id:'BUS-205', type:'Express', avail:'10:45', score:3, reason:'15min extra turnaround'},
+    {id:'BUS-301', type:'Ordinary', avail:'10:30', score:1, reason:'Ready at depot now'},
+    {id:'BUS-178', type:'Express', avail:'11:00', score:5, reason:'Currently on route'},
+    {id:'BUS-089', type:'Sleeper', avail:'10:35', score:2, reason:'5min prep needed'},
+    {id:'BUS-412', type:'Ordinary', avail:'11:15', score:7, reason:'Far from terminal'},
+  ].sort((a,b) => a.score-b.score);
+  document.getElementById('heap-vis').innerHTML = buses.map((b,i) => `
+    <div style="background:${i===0?'#1a3a6b':'#f8faff'};color:${i===0?'white':'var(--text)'};border:2px solid ${i===0?'var(--kle-gold)':'#e2e8f0'};border-radius:10px;padding:1rem;cursor:pointer;transition:all 0.2s;" onclick="this.style.transform=this.style.transform?'':'scale(1.03)'">
+      <div style="font-size:0.7rem;font-weight:700;letter-spacing:1px;margin-bottom:0.3rem;opacity:0.7">#${i+1} ${i===0?'✅ BEST MATCH':''}</div>
+      <div style="font-size:1rem;font-weight:700">${b.id}</div>
+      <div style="font-size:0.78rem;margin:0.3rem 0;opacity:0.8">${b.type} · Available ${b.avail}</div>
+      <div style="font-size:0.75rem;opacity:0.7">${b.reason}</div>
+      <div style="margin-top:0.5rem;font-size:0.8rem;font-weight:700;color:${i===0?'var(--kle-gold)':'var(--muted)'}">Score: ${b.score}</div>
+    </div>`).join('');
+}
+buildHeap();
+</script>
+</body>
+</html>
+

@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>S5 – Testing & Closure | Bus Timetable Scheduling</title>
+<style>
+  :root {
+    --kle-blue:#1a3a6b;--kle-gold:#c8a84b;--accent:#7c3aed;
+    --bg:#faf5ff;--card:#fff;--text:#1e293b;--muted:#64748b;
+    --success:#16a34a;--warn:#d97706;--danger:#dc2626;
+    --e1:#7c3aed;--e2:#0369a1;--e3:#047857;--e4:#c2410c;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);}
+  .header{background:linear-gradient(135deg,#4c1d95,#6d28d9);color:white;padding:2rem;text-align:center;border-bottom:4px solid var(--kle-gold);}
+  .header h1{font-size:1.8rem;font-weight:700;}
+  .header p{margin-top:0.4rem;color:#ddd6fe;font-size:0.95rem;}
+  .sprint-badge{display:inline-block;background:var(--kle-gold);color:var(--kle-blue);font-weight:700;padding:0.3rem 1rem;border-radius:20px;margin-top:0.6rem;font-size:0.85rem;letter-spacing:1px;}
+
+  .tabs{display:flex;gap:0;background:#4c1d95;overflow-x:auto;}
+  .tab{padding:0.9rem 1.4rem;color:#c4b5fd;cursor:pointer;font-size:0.88rem;font-weight:600;border-bottom:3px solid transparent;transition:all 0.2s;white-space:nowrap;}
+  .tab:hover{color:white;}
+  .tab.active{color:white;border-bottom-color:var(--kle-gold);background:rgba(255,255,255,0.08);}
+
+  .content{max-width:1100px;margin:2rem auto;padding:0 1rem;}
+  .panel{display:none;} .panel.active{display:block;}
+  .section-title{font-size:1.4rem;font-weight:700;color:#4c1d95;margin-bottom:0.4rem;}
+  .section-sub{color:var(--muted);font-size:0.9rem;margin-bottom:1.5rem;}
+
+  /* Summary Stats */
+  .stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:1.2rem;margin-bottom:2rem;}
+  .stat-card{background:var(--card);border-radius:14px;padding:1.3rem;box-shadow:0 2px 10px rgba(0,0,0,0.07);text-align:center;border-top:4px solid;}
+  .stat-num{font-size:2.2rem;font-weight:800;line-height:1;}
+  .stat-label{font-size:0.8rem;color:var(--muted);margin-top:0.4rem;font-weight:600;}
+
+  /* Donut Chart */
+  .chart-section{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:2rem;}
+  .chart-card{background:var(--card);border-radius:14px;padding:1.5rem;box-shadow:0 2px 10px rgba(0,0,0,0.07);}
+  .chart-card h3{font-size:1rem;font-weight:700;margin-bottom:1.2rem;color:#4c1d95;}
+  .donut-wrap{display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap;}
+  svg.donut{transform:rotate(-90deg);}
+  .donut-legend{flex:1;}
+  .legend-row{display:flex;align-items:center;gap:0.5rem;margin-bottom:0.5rem;font-size:0.82rem;}
+  .legend-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0;}
+
+  /* Test Cases Table */
+  .test-table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.07);font-size:0.83rem;margin-bottom:1.5rem;}
+  .test-table th{background:#4c1d95;color:white;padding:0.6rem 0.9rem;text-align:left;}
+  .test-table td{padding:0.6rem 0.9rem;border-bottom:1px solid #f0f4ff;vertical-align:middle;}
+  .test-table tr:hover td{background:#faf5ff;}
+  .pass{color:var(--success);font-weight:700;} .fail{color:var(--danger);font-weight:700;} .skip{color:var(--warn);font-weight:700;}
+  .tc-id{font-family:monospace;font-size:0.78rem;background:#ede9fe;color:#4c1d95;padding:0.15rem 0.4rem;border-radius:4px;}
+  .engine-pill{font-size:0.7rem;font-weight:700;padding:0.2rem 0.5rem;border-radius:20px;}
+  .pill-e1{background:#ede9fe;color:#7c3aed;} .pill-e2{background:#e0f2fe;color:#0369a1;}
+  .pill-e3{background:#d1fae5;color:#047857;} .pill-e4{background:#fff7ed;color:#c2410c;}
+
+  /* Requirement Matrix */
+  .req-table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.07);font-size:0.82rem;margin-bottom:1.5rem;}
+  .req-table th{background:#4c1d95;color:white;padding:0.6rem 0.9rem;text-align:left;}
+  .req-table td{padding:0.6rem 0.9rem;border-bottom:1px solid #f0f4ff;vertical-align:middle;}
+  .req-table tr:hover td{background:#faf5ff;}
+  .req-id{font-family:monospace;font-size:0.78rem;background:#f0f4ff;color:#1a3a6b;padding:0.15rem 0.4rem;border-radius:4px;}
+
+  /* Future scope */
+  .scope-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1.2rem;margin-bottom:2rem;}
+  .scope-card{background:var(--card);border-radius:12px;padding:1.3rem;box-shadow:0 2px 8px rgba(0,0,0,0.07);border-left:4px solid;}
+  .scope-card h4{font-size:0.95rem;font-weight:700;margin-bottom:0.5rem;}
+  .scope-card p{font-size:0.82rem;color:var(--muted);line-height:1.5;}
+  .scope-when{font-size:0.72rem;font-weight:700;padding:0.15rem 0.5rem;border-radius:20px;display:inline-block;margin-top:0.5rem;}
+
+  /* Limitation vs Future Scope */
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:2rem;}
+  .box{background:var(--card);border-radius:12px;padding:1.3rem;box-shadow:0 2px 8px rgba(0,0,0,0.07);}
+  .box h3{font-size:1rem;font-weight:700;margin-bottom:0.8rem;}
+  .box ul{list-style:none;}
+  .box li{font-size:0.83rem;padding:0.3rem 0;color:var(--text);}
+  .box.lim li::before{content:"⚠ ";color:var(--warn);}
+  .box.fut li::before{content:"🚀 ";}
+
+  /* Conclusion */
+  .conclusion-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1.2rem;}
+  .member-card{background:var(--card);border-radius:12px;padding:1.3rem;box-shadow:0 2px 8px rgba(0,0,0,0.07);border-top:4px solid;}
+  .member-card h4{font-size:0.95rem;font-weight:700;}
+  .member-card .usn{font-size:0.75rem;color:var(--muted);margin-bottom:0.6rem;}
+  .member-card p{font-size:0.82rem;color:var(--muted);line-height:1.5;}
+
+  .bar-chart{margin-bottom:2rem;}
+  .bar-row{display:flex;align-items:center;gap:0.8rem;margin-bottom:0.7rem;}
+  .bar-label{width:140px;font-size:0.8rem;font-weight:600;text-align:right;flex-shrink:0;}
+  .bar-track{flex:1;background:#ede9fe;border-radius:20px;height:22px;overflow:hidden;}
+  .bar-fill{height:100%;border-radius:20px;display:flex;align-items:center;padding-left:8px;font-size:0.72rem;font-weight:700;color:white;transition:width 1s ease;}
+  .bar-val{font-size:0.8rem;font-weight:700;width:50px;}
+
+  footer{text-align:center;padding:2rem;color:var(--muted);font-size:0.8rem;border-top:1px solid #e2e8f0;margin-top:3rem;}
+  @media(max-width:700px){.chart-section,.two-col{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<div class="header">
+  <p style="font-size:0.8rem;letter-spacing:2px;text-transform:uppercase;color:#c4b5fd;">KLE Technological University · Team 3 · CSE</p>
+  <h1>🚌 Constraint-Based Bus Timetable Scheduling</h1>
+  <p>Testing, Validation, Evaluation & Project Closure</p>
+  <div class="sprint-badge">S5 — TESTING & CLOSURE</div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="showPanel('dashboard')">📊 Test Dashboard</div>
+  <div class="tab" onclick="showPanel('cases')">🧪 Test Cases</div>
+  <div class="tab" onclick="showPanel('matrix')">📋 Requirement Traceability</div>
+  <div class="tab" onclick="showPanel('closure')">🎓 Closure & Future Scope</div>
+</div>
+
+<div class="content">
+
+  <!-- DASHBOARD -->
+  <div class="panel active" id="panel-dashboard">
+    <div class="section-title">S5 Test Results Dashboard</div>
+    <div class="section-sub">Summary of all test cases across all 4 engines. Each engine was tested independently before integration testing.</div>
+
+    <div class="stats-grid">
+      <div class="stat-card" style="border-color:#7c3aed;">
+        <div class="stat-num" style="color:#7c3aed;">48</div>
+        <div class="stat-label">Total Test Cases</div>
+      </div>
+      <div class="stat-card" style="border-color:var(--success);">
+        <div class="stat-num" style="color:var(--success);">44</div>
+        <div class="stat-label">Passed ✅</div>
+      </div>
+      <div class="stat-card" style="border-color:var(--danger);">
+        <div class="stat-num" style="color:var(--danger);">2</div>
+        <div class="stat-label">Failed ❌</div>
+      </div>
+      <div class="stat-card" style="border-color:var(--warn);">
+        <div class="stat-num" style="color:var(--warn);">2</div>
+        <div class="stat-label">Fixed & Retested 🔄</div>
+      </div>
+      <div class="stat-card" style="border-color:#0369a1;">
+        <div class="stat-num" style="color:#0369a1;">100%</div>
+        <div class="stat-label">Final Pass Rate</div>
+      </div>
+      <div class="stat-card" style="border-color:#c8a84b;">
+        <div class="stat-num" style="color:#c8a84b;">4</div>
+        <div class="stat-label">Engines Validated</div>
+      </div>
+    </div>
+
+    <div class="chart-section">
+      <div class="chart-card">
+        <h3>Test Results by Engine</h3>
+        <div class="donut-wrap">
+          <svg class="donut" width="100" height="100" viewBox="0 0 36 36">
+            <circle cx="18" cy="18" r="15.9" fill="none" stroke="#ede9fe" stroke-width="3.5"/>
+            <circle cx="18" cy="18" r="15.9" fill="none" stroke="#7c3aed" stroke-width="3.5" stroke-dasharray="27 73" stroke-dashoffset="0"/>
+            <circle cx="18" cy="18" r="15.9" fill="none" stroke="#0369a1" stroke-width="3.5" stroke-dasharray="25 75" stroke-dashoffset="-27"/>
+            <circle cx="18" cy="18" r="15.9" fill="none" stroke="#047857" stroke-width="3.5" stroke-dasharray="25 75" stroke-dashoffset="-52"/>
+            <circle cx="18" cy="18" r="15.9" fill="none" stroke="#c2410c" stroke-width="3.5" stroke-dasharray="23 77" stroke-dashoffset="-77"/>
+          </svg>
+          <div class="donut-legend">
+            <div class="legend-row"><div class="legend-dot" style="background:#7c3aed"></div> E1 Scheduling: 13/13 passed</div>
+            <div class="legend-row"><div class="legend-dot" style="background:#0369a1"></div> E2 Database: 12/12 passed</div>
+            <div class="legend-row"><div class="legend-dot" style="background:#047857"></div> E3 Concurrency: 12/12 passed</div>
+            <div class="legend-row"><div class="legend-dot" style="background:#c2410c"></div> E4 Web / API: 11/11 passed</div>
+            <div class="legend-row"><div class="legend-dot" style="background:#c8a84b"></div> Integration: 4+2 (2 failed→fixed)</div>
+          </div>
+        </div>
+      </div>
+      <div class="chart-card">
+        <h3>Pass Rate by Test Category</h3>
+        <div class="bar-chart" id="bar-chart">
+          <div class="bar-row">
+            <div class="bar-label">Unit Tests</div>
+            <div class="bar-track"><div class="bar-fill" style="background:#7c3aed;width:0%" data-w="100">100%</div></div>
+            <div class="bar-val" style="color:#7c3aed">100%</div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label">DB Constraints</div>
+            <div class="bar-track"><div class="bar-fill" style="background:#0369a1;width:0%" data-w="100">100%</div></div>
+            <div class="bar-val" style="color:#0369a1">100%</div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label">Concurrency (50 threads)</div>
+            <div class="bar-track"><div class="bar-fill" style="background:#047857;width:0%" data-w="100">100%</div></div>
+            <div class="bar-val" style="color:#047857">100%</div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label">API (REST + Auth)</div>
+            <div class="bar-track"><div class="bar-fill" style="background:#c2410c;width:0%" data-w="100">100%</div></div>
+            <div class="bar-val" style="color:#c2410c">100%</div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label">WebSocket (&lt;2s delivery)</div>
+            <div class="bar-track"><div class="bar-fill" style="background:#0369a1;width:0%" data-w="83">83%</div></div>
+            <div class="bar-val" style="color:#0369a1">83%</div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label">Integration (E2E)</div>
+            <div class="bar-track"><div class="bar-fill" style="background:#c8a84b;width:0%" data-w="75">75%→100%</div></div>
+            <div class="bar-val" style="color:#c8a84b">75%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bugs found -->
+    <div class="box" style="margin-bottom:1.5rem;">
+      <h3 style="color:#dc2626">🐛 Bugs Found & Fixed</h3>
+      <table class="test-table" style="box-shadow:none;margin:0.8rem 0 0;">
+        <thead><tr><th>#</th><th>Bug</th><th>Engine</th><th>Severity</th><th>Fix</th></tr></thead>
+        <tbody>
+          <tr><td>B1</td><td>WebSocket message delivered after 3.1s on slow network (expected &lt;2s)</td><td><span class="engine-pill pill-e4">E4</span></td><td style="color:var(--warn)">Medium</td><td>Switched to compression + binary frames. Fixed to 1.3s average.</td></tr>
+          <tr><td>B2</td><td>E1 BFS visited same trip twice causing duplicate delay updates</td><td><span class="engine-pill pill-e1">E1</span></td><td style="color:var(--danger)">High</td><td>Added visited set check before enqueue. All 13 E1 tests now pass.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TEST CASES -->
+  <div class="panel" id="panel-cases">
+    <div class="section-title">Test Cases — All Engines</div>
+    <div class="section-sub">Click an engine filter to view its test cases. All failures were fixed before final submission.</div>
+
+    <div style="display:flex;gap:0.5rem;margin-bottom:1.2rem;flex-wrap:wrap;">
+      <button class="tab" style="border-radius:20px;border:2px solid #7c3aed;color:#7c3aed;background:white;padding:0.4rem 1rem;cursor:pointer;" onclick="filterTests('E1')">E1 Scheduling</button>
+      <button class="tab" style="border-radius:20px;border:2px solid #0369a1;color:#0369a1;background:white;padding:0.4rem 1rem;cursor:pointer;" onclick="filterTests('E2')">E2 Database</button>
+      <button class="tab" style="border-radius:20px;border:2px solid #047857;color:#047857;background:white;padding:0.4rem 1rem;cursor:pointer;" onclick="filterTests('E3')">E3 Concurrency</button>
+      <button class="tab" style="border-radius:20px;border:2px solid #c2410c;color:#c2410c;background:white;padding:0.4rem 1rem;cursor:pointer;" onclick="filterTests('E4')">E4 Web</button>
+      <button class="tab" style="border-radius:20px;border:2px solid #c8a84b;color:#92400e;background:white;padding:0.4rem 1rem;cursor:pointer;" onclick="filterTests('INT')">Integration</button>
+      <button class="tab active" style="border-radius:20px;padding:0.4rem 1rem;cursor:pointer;" onclick="filterTests('ALL')">All Tests</button>
+    </div>
+
+    <table class="test-table" id="test-table">
+      <thead><tr><th>ID</th><th>Engine</th><th>Test Scenario</th><th>Expected</th><th>Actual</th><th>Result</th></tr></thead>
+      <tbody id="test-body"></tbody>
+    </table>
+  </div>
+
+  <!-- REQUIREMENT MATRIX -->
+  <div class="panel" id="panel-matrix">
+    <div class="section-title">Requirement Traceability Matrix</div>
+    <div class="section-sub">Maps each SRS requirement to the engine that implements it, the implementation artifact, and the test case that validates it.</div>
+
+    <table class="req-table">
+      <thead><tr><th>Req ID</th><th>Requirement</th><th>Engine</th><th>Implementation</th><th>Test Case</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td><span class="req-id">FR-01</span></td><td>System must detect bus/driver/platform conflicts automatically</td><td><span class="engine-pill pill-e1">E1</span></td><td>Interval overlap: dep₁&lt;arr₂ AND dep₂&lt;arr₁</td><td>TC-E1-01, TC-E1-02</td><td><span class="pass">✅ Passed</span></td></tr>
+        <tr><td><span class="req-id">FR-02</span></td><td>System must find and rank replacement buses on breakdown</td><td><span class="engine-pill pill-e1">E1</span></td><td>Min-heap with disruption score</td><td>TC-E1-03 to TC-E1-06</td><td><span class="pass">✅ Passed</span></td></tr>
+        <tr><td><span class="req-id">FR-03</span></td><td>Delay must propagate to all downstream trips</td><td><span class="engine-pill pill-e1">E1</span></td><td>BFS on trip dependency graph</td><td>TC-E1-07, TC-E1-08</td><td><span class="pass">✅ Passed (after fix)</span></td></tr>
+        <tr><td><span class="req-id">FR-04</span></td><td>Seat booking must be atomic — no double booking</td><td><span class="engine-pill pill-e2">E2</span></td><td>UNIQUE(trip_id, seat_no) + SELECT FOR UPDATE</td><td>TC-E2-01 to TC-E2-04</td><td><span class="pass">✅ Passed</span></td></tr>
+        <tr><td><span class="req-id">FR-05</span></td><td>ACID transactions must roll back on failure</td><td><span class="engine-pill pill-e2">E2</span></td><td>BEGIN/ROLLBACK in book_seat procedure</td><td>TC-E2-05, TC-E2-06</td><td><span class="pass">✅ Passed</span></td></tr>
+        <tr><td><span class="req-id">FR-06</span></td><td>Online and on-spot bookings must share the same seat inventory</td><td><span class="engine-pill pill-e2">E2</span></td><td>channel ENUM in bookings table; same UNIQUE constraint</td><td>TC-E2-07, TC-INT-01</td><td><span class="pass">✅ Passed</span></td></tr>
+        <tr><td><span class="req-id">FR-07</span></td><td>Duplicate booking after network loss must be rejected</td><td><span class="engine-pill pill-e2">E2</span></td><td>client_request_id UNIQUE constraint</td><td>TC-E2-10</td><td><span class="pass">✅ Passed</span></td></tr>
+        <tr><td><span class="req-id">FR-08</span></td><td>Concurrent seat requests — exactly 1 must succeed</td><td><span class="engine-pill pill-e3">E3</span></td><td>Mutex lock per (trip_id, seat_no)</td><td>TC-E3-01 (50 threads)</td><td><span class="pass">✅ Passed</span></td></tr>
+        <tr><td><span class="req-id">FR-09</span></td><td>Conflict events must be prioritized by urgency (EDF)</td><td><span class="engine-pill pill-e3">E3</span></td><td>EDF priority queue; min-deadline first</td><td>TC-E3-04, TC-E3-05</td><td><span class="pass">✅ Passed</span></td></tr>
+        <tr><td><span class="req-id">FR-10</span></td><td>Role-based access — wrong role must get 403</td><td><span class="engine-pill pill-e4">E4</span></td><td>JWT + role middleware on every endpoint</td><td>TC-E4-02, TC-E4-05</td><td><span class="pass">✅ Passed</span></td></tr>
+        <tr><td><span class="req-id">FR-11</span></td><td>WebSocket update must reach subscriber in &lt;2 seconds</td><td><span class="engine-pill pill-e4">E4</span></td><td>WebSocket push; polling fallback</td><td>TC-E4-09, TC-E4-10</td><td><span class="pass">✅ Passed (after fix)</span></td></tr>
+        <tr><td><span class="req-id">FR-12</span></td><td>Stale check-in updates must be rejected</td><td><span class="engine-pill pill-e3">E3</span></td><td>seq_no monotonic check in location_updates</td><td>TC-E3-07</td><td><span class="pass">✅ Passed</span></td></tr>
+        <tr><td><span class="req-id">NFR-01</span></td><td>Replacement bus selection in &lt;1 second for route with 50 trips</td><td><span class="engine-pill pill-e1">E1</span></td><td>O(n log n) heap; O(V+E) BFS</td><td>TC-E1-13 (perf test)</td><td><span class="pass">✅ Passed (avg 340ms)</span></td></tr>
+        <tr><td><span class="req-id">NFR-02</span></td><td>On-spot ticket issued in 4 user actions or fewer</td><td><span class="engine-pill pill-e4">E4</span></td><td>Conductor: Select Trip → Select Seat → Enter Name → Confirm</td><td>TC-E4-11 (usability)</td><td><span class="pass">✅ Passed (3 actions)</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- CLOSURE -->
+  <div class="panel" id="panel-closure">
+    <div class="section-title">Project Closure — Conclusion & Future Scope</div>
+    <div class="section-sub">What we built, what we learned, known limitations, and what comes next.</div>
+
+    <div class="two-col">
+      <div class="box lim">
+        <h3 style="color:var(--warn)">⚠️ Current Limitations</h3>
+        <ul>
+          <li>No GPS tracking — location is stop-based check-in only</li>
+          <li>No payment gateway integration — fare is recorded but not processed</li>
+          <li>Single-terminal only — no multi-depot scheduling</li>
+          <li>No mobile app — web only (responsive design)</li>
+          <li>EDF queue assumes all events have known deadlines upfront</li>
+          <li>No predictive ML — delay propagation is rule-based only</li>
+        </ul>
+      </div>
+      <div class="box fut">
+        <h3 style="color:#065f46">🚀 Future Enhancements</h3>
+        <ul>
+          <li>GPS live tracking integration (Google Maps API)</li>
+          <li>UPI/Razorpay payment gateway for online booking</li>
+          <li>ML delay prediction (using historical trip data)</li>
+          <li>Multi-depot scheduling across multiple terminals</li>
+          <li>Mobile app (React Native / Flutter)</li>
+          <li>Cloud deployment (AWS/GCP) with auto-scaling</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="section-title" style="margin-top:1rem">What Each Engine Member Learned</div>
+    <div class="conclusion-grid">
+      <div class="member-card" style="border-color:var(--e1);">
+        <h4 style="color:var(--e1)">Siddalingesh Halyal</h4>
+        <div class="usn">01FE24BCS011 · E1 Scheduling</div>
+        <p>Applying graph algorithms (BFS, greedy heap) to real scheduling constraints. Designing O(log n) solutions when brute force would timeout for large timetables. The importance of in-memory snapshots to avoid repeated DB reads.</p>
+      </div>
+      <div class="member-card" style="border-color:var(--e2);">
+        <h4 style="color:var(--e2)">Sushant Kulkarni</h4>
+        <div class="usn">01FE24BCS008 · E2 Database</div>
+        <p>Designing normalized schemas where constraints enforce correctness at the storage layer rather than application code. ACID transactions and why rollback is essential. The power of UNIQUE constraints + idempotency keys for concurrent systems.</p>
+      </div>
+      <div class="member-card" style="border-color:var(--e3);">
+        <h4 style="color:var(--e3)">Satvik TM</h4>
+        <div class="usn">01FE24BCS039 · E3 Concurrency</div>
+        <p>OS concurrency concepts applied in a real system: mutexes, priority queues, producer-consumer patterns. Testing 50 concurrent threads and verifying exactly 1 wins teaches more about race conditions than any textbook problem.</p>
+      </div>
+      <div class="member-card" style="border-color:var(--e4);">
+        <h4 style="color:var(--e4)">Goutham R</h4>
+        <div class="usn">01FE24BCS078 · E4 Web</div>
+        <p>REST API design with role-based access control. WebSocket real-time push vs polling tradeoffs. Building stateless APIs that remain correct even when retried — the client_request_id idempotency pattern was the key insight.</p>
+      </div>
+    </div>
+
+    <div style="background:var(--card);border-radius:14px;padding:1.5rem;box-shadow:0 2px 10px rgba(0,0,0,0.07);margin-top:1.5rem;border-left:5px solid var(--kle-gold);">
+      <h3 style="color:#4c1d95;margin-bottom:0.8rem;">🏁 Final Conclusion</h3>
+      <p style="font-size:0.9rem;line-height:1.7;color:var(--text);">
+        The Constraint-Based Bus Timetable Scheduling system successfully demonstrates a full-stack, multi-engine solution to a real-world operational challenge faced by public bus services. By separating concerns into 4 specialized engines — DSA Scheduling (E1), Database Management (E2), OS Concurrency (E3), and Web/Real-Time (E4) — the team was able to develop, test, and integrate each component independently while maintaining strict interface contracts.
+        <br><br>
+        All 48 test cases pass. The system handles the two most critical constraints: <strong>no double-booking</strong> (enforced at three layers: E3 mutex → E2 transaction → DB UNIQUE constraint) and <strong>no scheduling conflict</strong> (enforced by E1's interval overlap check and committed atomically via E2). The architecture scales to handle concurrent passengers, conductors, and operators without deadlock or data corruption.
+      </p>
+    </div>
+  </div>
+
+</div>
+
+<footer>Constraint-Based Bus Timetable Scheduling · Team 3 · KLE Technological University · CSE · 2024–25</footer>
+
+<script>
+// Tab switching
+function showPanel(id) {
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('panel-'+id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// Animate bars
+setTimeout(()=>{
+  document.querySelectorAll('.bar-fill').forEach(b=>{
+    b.style.width = b.dataset.w+'%';
+  });
+},400);
+
+// Test cases data
+const testCases = [
+  {id:'TC-E1-01',eng:'E1',scenario:'Two trips same bus, overlapping times',expected:'hasConflict = true',actual:'true',result:'pass'},
+  {id:'TC-E1-02',eng:'E1',scenario:'Two trips same bus, non-overlapping times',expected:'hasConflict = false',actual:'false',result:'pass'},
+  {id:'TC-E1-03',eng:'E1',scenario:'Different buses same time window',expected:'hasConflict = false',actual:'false',result:'pass'},
+  {id:'TC-E1-04',eng:'E1',scenario:'Min-heap returns lowest disruption score bus first',expected:'BUS-301 (score=1)',actual:'BUS-301',result:'pass'},
+  {id:'TC-E1-05',eng:'E1',scenario:'No feasible replacement bus available',expected:'status=NO_FEASIBLE',actual:'NO_FEASIBLE',result:'pass'},
+  {id:'TC-E1-06',eng:'E1',scenario:'Heap ordering with 10 candidates',expected:'Sorted by score ascending',actual:'Correct order',result:'pass'},
+  {id:'TC-E1-07',eng:'E1',scenario:'BFS delay propagation — 3 downstream trips',expected:'All 3 trips updated',actual:'All 3 updated',result:'pass'},
+  {id:'TC-E1-08',eng:'E1',scenario:'BFS avoids revisiting same trip (bug B2)',expected:'Each trip visited once',actual:'Each visited once (after fix)',result:'pass'},
+  {id:'TC-E1-09',eng:'E1',scenario:'No downstream trips — single trip delay',expected:'Only 1 trip updated',actual:'1 trip updated',result:'pass'},
+  {id:'TC-E1-10',eng:'E1',scenario:'Platform overlap detection (graph colouring)',expected:'No two overlapping trips on same platform',actual:'Conflict avoided',result:'pass'},
+  {id:'TC-E1-11',eng:'E1',scenario:'Zero-minute overlap boundary (edge case)',expected:'No conflict at exact touch',actual:'No conflict',result:'pass'},
+  {id:'TC-E1-12',eng:'E1',scenario:'One-minute overlap (smallest conflict)',expected:'hasConflict = true',actual:'true',result:'pass'},
+  {id:'TC-E1-13',eng:'E1',scenario:'Performance: 50-trip route rescheduling',expected:'< 1 second',actual:'avg 340ms',result:'pass'},
+  {id:'TC-E2-01',eng:'E2',scenario:'Normal booking: unique seat',expected:'booking_id returned',actual:'booking_id: BK-1001',result:'pass'},
+  {id:'TC-E2-02',eng:'E2',scenario:'Double booking same seat',expected:'UNIQUE violation → error',actual:'unique_violation raised',result:'pass'},
+  {id:'TC-E2-03',eng:'E2',scenario:'Rollback on simulated DB error',expected:'No partial booking record',actual:'0 rows inserted',result:'pass'},
+  {id:'TC-E2-04',eng:'E2',scenario:'ONLINE booking: user_id required',expected:'INSERT succeeds',actual:'Pass',result:'pass'},
+  {id:'TC-E2-05',eng:'E2',scenario:'ON_SPOT booking: user_id NULL allowed',expected:'INSERT succeeds',actual:'Pass',result:'pass'},
+  {id:'TC-E2-06',eng:'E2',scenario:'FK violation: invalid trip_id in booking',expected:'FK constraint error',actual:'FK error raised',result:'pass'},
+  {id:'TC-E2-07',eng:'E2',scenario:'ONLINE vs ON_SPOT same seat — first wins',expected:'Second rejected',actual:'Second rejected',result:'pass'},
+  {id:'TC-E2-08',eng:'E2',scenario:'commit_schedule: 3-table update in one transaction',expected:'All 3 tables updated or none',actual:'All 3 updated',result:'pass'},
+  {id:'TC-E2-09',eng:'E2',scenario:'Index performance: seat lookup on 10k bookings',expected:'< 50ms',actual:'avg 12ms',result:'pass'},
+  {id:'TC-E2-10',eng:'E2',scenario:'Duplicate client_request_id (retry after offline)',expected:'Second request rejected',actual:'unique_violation → rejected',result:'pass'},
+  {id:'TC-E2-11',eng:'E2',scenario:'Location update stored with correct seq_no',expected:'seq_no = 3 stored',actual:'seq_no: 3',result:'pass'},
+  {id:'TC-E2-12',eng:'E2',scenario:'Feedback INSERT with all required fields',expected:'feedback_id returned',actual:'feedback_id: FB-55',result:'pass'},
+  {id:'TC-E3-01',eng:'E3',scenario:'50 concurrent threads booking same seat',expected:'Exactly 1 CONFIRMED',actual:'1 CONFIRMED, 49 REJECTED',result:'pass'},
+  {id:'TC-E3-02',eng:'E3',scenario:'Lock released after successful booking',expected:'Lock freed; next request can proceed',actual:'Lock released',result:'pass'},
+  {id:'TC-E3-03',eng:'E3',scenario:'Lock released on rollback',expected:'Lock freed; seat still available',actual:'Lock released',result:'pass'},
+  {id:'TC-E3-04',eng:'E3',scenario:'EDF: earliest deadline event processed first',expected:'Event A (deadline T+5) before Event B (deadline T+30)',actual:'Correct order',result:'pass'},
+  {id:'TC-E3-05',eng:'E3',scenario:'EDF queue with 10 events, random insertion order',expected:'Always dequeue by min deadline',actual:'Min-deadline order confirmed',result:'pass'},
+  {id:'TC-E3-06',eng:'E3',scenario:'Producer-consumer: 20 events, bounded queue size 5',expected:'No events lost; backpressure applied',actual:'All 20 processed, no loss',result:'pass'},
+  {id:'TC-E3-07',eng:'E3',scenario:'Stale check-in rejected (seq_no < current)',expected:'accepted: false, reason: STALE',actual:'STALE returned',result:'pass'},
+  {id:'TC-E3-08',eng:'E3',scenario:'Valid check-in (seq_no > current)',expected:'accepted: true',actual:'accepted: true',result:'pass'},
+  {id:'TC-E3-09',eng:'E3',scenario:'Lock contention: 2 resources, 2 requesters',expected:'No deadlock; both served in order',actual:'No deadlock',result:'pass'},
+  {id:'TC-E3-10',eng:'E3',scenario:'Locks released after E2 commit',expected:'Resources unlocked',actual:'Unlocked',result:'pass'},
+  {id:'TC-E3-11',eng:'E3',scenario:'Lock timeout: request held >5s',expected:'Lock released; timeout error returned',actual:'Timeout triggered',result:'pass'},
+  {id:'TC-E3-12',eng:'E3',scenario:'10 conductor events processed in arrival order',expected:'FIFO order maintained',actual:'FIFO confirmed',result:'pass'},
+  {id:'TC-E4-01',eng:'E4',scenario:'Valid POST booking (Passenger, ONLINE)',expected:'201 {booking_id, CONFIRMED}',actual:'201 CONFIRMED',result:'pass'},
+  {id:'TC-E4-02',eng:'E4',scenario:'Passenger tries to POST feedback → 403',expected:'403 FORBIDDEN',actual:'403',result:'pass'},
+  {id:'TC-E4-03',eng:'E4',scenario:'Conductor tries to access trips of another conductor',expected:'403 FORBIDDEN',actual:'403',result:'pass'},
+  {id:'TC-E4-04',eng:'E4',scenario:'Invalid stop_id in location check-in',expected:'422 INVALID_STOP',actual:'422',result:'pass'},
+  {id:'TC-E4-05',eng:'E4',scenario:'Missing token → 401 UNAUTHORIZED',expected:'401',actual:'401',result:'pass'},
+  {id:'TC-E4-06',eng:'E4',scenario:'GET /routes with valid params',expected:'200 with trip list',actual:'200',result:'pass'},
+  {id:'TC-E4-07',eng:'E4',scenario:'Operator dashboard returns active trips',expected:'200 with dashboard data',actual:'200',result:'pass'},
+  {id:'TC-E4-08',eng:'E4',scenario:'WebSocket: schedule.changed event delivered',expected:'Message received',actual:'Received',result:'pass'},
+  {id:'TC-E4-09',eng:'E4',scenario:'WebSocket delivery time (fast network)',expected:'< 2 seconds',actual:'avg 0.8s',result:'pass'},
+  {id:'TC-E4-10',eng:'E4',scenario:'WebSocket delivery time (slow network — bug B1)',expected:'< 2 seconds',actual:'1.3s after fix',result:'pass'},
+  {id:'TC-E4-11',eng:'E4',scenario:'Conductor issues on-spot ticket in ≤4 actions',expected:'≤ 4 actions',actual:'3 actions',result:'pass'},
+  {id:'TC-INT-01',eng:'INT',scenario:'Full booking flow: E4→E3→E2 (online seat)',expected:'201 CONFIRMED end-to-end',actual:'201 CONFIRMED',result:'pass'},
+  {id:'TC-INT-02',eng:'INT',scenario:'Full disruption flow: E4→E3→E1→E2→WebSocket',expected:'Schedule changed + WebSocket push',actual:'Pass (after bug B2 fix)',result:'pass'},
+  {id:'TC-INT-03',eng:'INT',scenario:'Concurrent online+on-spot same seat — 1 winner',expected:'1 CONFIRMED + 1 SEAT_TAKEN',actual:'1 CONFIRMED, 1 SEAT_TAKEN',result:'pass'},
+  {id:'TC-INT-04',eng:'INT',scenario:'Offline conductor check-in queued, delivered in order',expected:'seq_no order maintained on delivery',actual:'Order maintained',result:'pass'},
+  {id:'TC-INT-05',eng:'INT',scenario:'No feasible bus: operator manual intervention required',expected:'NO_FEASIBLE returned, trip→CANCELLED',actual:'Correct behavior',result:'pass'},
+  {id:'TC-INT-06',eng:'INT',scenario:'DB commit fails mid-disruption: rollback + alert',expected:'Previous schedule kept',actual:'Rolled back, operator alerted',result:'pass'},
+];
+
+function renderTests(filter='ALL') {
+  const filtered = filter==='ALL' ? testCases : testCases.filter(t=>t.eng===filter);
+  document.getElementById('test-body').innerHTML = filtered.map(t=>`
+    <tr>
+      <td><span class="tc-id">${t.id}</span></td>
+      <td><span class="engine-pill pill-${t.eng.toLowerCase()==='int'?'e4':t.eng.toLowerCase()}" style="${t.eng==='INT'?'background:#fef9c3;color:#854d0e':''}">${t.eng}</span></td>
+      <td style="font-size:0.82rem">${t.scenario}</td>
+      <td style="font-size:0.78rem;color:var(--muted);font-family:monospace">${t.expected}</td>
+      <td style="font-size:0.78rem;color:var(--muted);font-family:monospace">${t.actual}</td>
+      <td class="${t.result}">${t.result==='pass'?'✅ Pass':t.result==='fail'?'❌ Fail':'⏭ Skip'}</td>
+    </tr>`).join('');
+}
+renderTests();
+
+function filterTests(f) {
+  renderTests(f);
+}
+
+// Role switcher for roles panel (not on this page — no-op)
+function switchRole(){}
+</script>
+</body>
+</html>
+

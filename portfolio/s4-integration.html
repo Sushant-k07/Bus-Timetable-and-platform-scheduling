@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>S4 – Integration | Bus Timetable Scheduling</title>
+<style>
+  :root {
+    --kle-blue:#1a3a6b;--kle-gold:#c8a84b;--accent:#2563eb;
+    --bg:#f0f7f4;--card:#fff;--text:#1e293b;--muted:#64748b;
+    --success:#16a34a;--warn:#d97706;--danger:#dc2626;--info:#0369a1;
+    --e1:#7c3aed;--e2:#0369a1;--e3:#047857;--e4:#c2410c;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);}
+  .header{background:linear-gradient(135deg,#064e3b,#065f46);color:white;padding:2rem;text-align:center;border-bottom:4px solid var(--kle-gold);}
+  .header h1{font-size:1.8rem;font-weight:700;}
+  .header p{margin-top:0.4rem;color:#a7f3d0;font-size:0.95rem;}
+  .sprint-badge{display:inline-block;background:var(--kle-gold);color:var(--kle-blue);font-weight:700;padding:0.3rem 1rem;border-radius:20px;margin-top:0.6rem;font-size:0.85rem;letter-spacing:1px;}
+
+  .tabs{display:flex;gap:0;background:#064e3b;overflow-x:auto;}
+  .tab{padding:0.9rem 1.4rem;color:#6ee7b7;cursor:pointer;font-size:0.88rem;font-weight:600;border-bottom:3px solid transparent;transition:all 0.2s;white-space:nowrap;}
+  .tab:hover{color:white;}
+  .tab.active{color:white;border-bottom-color:var(--kle-gold);background:rgba(255,255,255,0.08);}
+
+  .content{max-width:1100px;margin:2rem auto;padding:0 1rem;}
+  .panel{display:none;} .panel.active{display:block;}
+  .section-title{font-size:1.4rem;font-weight:700;color:#064e3b;margin-bottom:0.4rem;}
+  .section-sub{color:var(--muted);font-size:0.9rem;margin-bottom:1.5rem;}
+
+  /* Bus Seat Map */
+  .bus-container{background:var(--card);border-radius:16px;padding:2rem;box-shadow:0 2px 12px rgba(0,0,0,0.08);margin-bottom:1.5rem;}
+  .bus-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:gap;}
+  .bus-info{font-size:0.85rem;color:var(--muted);}
+  .bus-info strong{color:var(--text);}
+  .bus-body{background:#f8faff;border-radius:12px;padding:1.5rem;border:2px solid #e2e8f0;}
+  .bus-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;}
+  .driver-area{background:#1a3a6b;color:white;border-radius:8px;padding:0.5rem 1rem;font-size:0.8rem;font-weight:600;}
+  .door-area{background:#c8a84b;color:white;border-radius:8px;padding:0.5rem 1rem;font-size:0.8rem;font-weight:600;}
+  .seat-grid{display:grid;grid-template-columns:repeat(2,1fr) 40px repeat(2,1fr);gap:8px;margin-bottom:0.8rem;}
+  .seat{width:100%;aspect-ratio:1;border-radius:8px;border:2px solid;cursor:pointer;font-size:0.75rem;font-weight:700;display:flex;align-items:center;justify-content:center;transition:all 0.15s;position:relative;}
+  .seat.available{background:#dcfce7;border-color:#86efac;color:#15803d;}
+  .seat.available:hover{background:#bbf7d0;transform:scale(1.08);}
+  .seat.booked{background:#fee2e2;border-color:#fca5a5;color:#dc2626;cursor:not-allowed;}
+  .seat.selected{background:#1a3a6b;border-color:#2563eb;color:white;}
+  .seat.aisle{background:transparent;border:none;cursor:default;}
+  .legend{display:flex;gap:1.5rem;margin-top:1rem;flex-wrap:wrap;}
+  .legend-item{display:flex;align-items:center;gap:0.4rem;font-size:0.8rem;color:var(--muted);}
+  .legend-dot{width:14px;height:14px;border-radius:4px;}
+
+  /* Booking Panel */
+  .booking-panel{background:#f0fdf4;border:1px solid #86efac;border-radius:12px;padding:1.3rem;margin-top:1.2rem;}
+  .booking-panel h3{font-size:1rem;font-weight:700;color:#064e3b;margin-bottom:1rem;}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem;}
+  .form-group label{display:block;font-size:0.8rem;color:var(--muted);margin-bottom:0.3rem;font-weight:600;}
+  .form-group input,.form-group select{width:100%;padding:0.5rem 0.75rem;border:1px solid #e2e8f0;border-radius:8px;font-size:0.85rem;background:white;}
+  .role-toggle{display:flex;gap:0.5rem;margin-bottom:1.2rem;}
+  .role-btn{padding:0.4rem 1rem;border:2px solid #e2e8f0;border-radius:20px;font-size:0.82rem;font-weight:600;cursor:pointer;background:white;transition:all 0.2s;}
+  .role-btn.active{border-color:var(--kle-blue);background:var(--kle-blue);color:white;}
+  .book-btn{background:#064e3b;color:white;border:none;padding:0.65rem 1.8rem;border-radius:8px;font-weight:700;cursor:pointer;font-size:0.9rem;transition:background 0.2s;}
+  .book-btn:hover{background:#065f46;}
+  .booking-log{margin-top:1.2rem;background:#0f172a;border-radius:10px;padding:1rem;font-family:monospace;font-size:0.8rem;color:#94a3b8;max-height:160px;overflow-y:auto;}
+  .log-success{color:#4ade80;} .log-error{color:#f87171;} .log-info{color:#60a5fa;}
+
+  /* Flow Diagram */
+  .flow-diagram{background:var(--card);border-radius:16px;padding:2rem;box-shadow:0 2px 12px rgba(0,0,0,0.08);margin-bottom:1.5rem;}
+  .flow-steps{display:flex;align-items:flex-start;gap:0;overflow-x:auto;padding-bottom:0.5rem;}
+  .flow-step{flex-shrink:0;width:160px;text-align:center;position:relative;}
+  .flow-step:not(:last-child)::after{content:'→';position:absolute;right:-18px;top:28px;font-size:1.3rem;color:var(--muted);}
+  .step-box{padding:0.7rem 0.5rem;border-radius:10px;font-size:0.78rem;font-weight:600;cursor:pointer;transition:all 0.2s;border:2px solid transparent;}
+  .step-box:hover,.step-box.hl{transform:scale(1.05);border-color:var(--kle-gold);}
+  .step-desc{font-size:0.7rem;color:var(--muted);margin-top:0.4rem;line-height:1.3;}
+  .e4-box{background:#fff7ed;color:#c2410c;border-color:#fed7aa;}
+  .e3-box{background:#d1fae5;color:#065f46;border-color:#6ee7b7;}
+  .e2-box{background:#e0f2fe;color:#0369a1;border-color:#7dd3fc;}
+  .e1-box{background:#ede9fe;color:#7c3aed;border-color:#c4b5fd;}
+  .ok-box{background:#f0fdf4;color:#15803d;border-color:#86efac;}
+  .err-box{background:#fef2f2;color:#dc2626;border-color:#fca5a5;}
+  .step-label{font-size:0.65rem;text-transform:uppercase;letter-spacing:1px;margin-bottom:0.3rem;opacity:0.6;}
+
+  /* API Table */
+  .api-table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.07);font-size:0.83rem;margin-bottom:1.5rem;}
+  .api-table th{background:#064e3b;color:white;padding:0.6rem 0.9rem;text-align:left;}
+  .api-table td{padding:0.6rem 0.9rem;border-bottom:1px solid #f0f4ff;vertical-align:top;}
+  .api-table tr:hover td{background:#f0fdf4;}
+  .method{padding:0.2rem 0.5rem;border-radius:4px;font-size:0.72rem;font-weight:700;font-family:monospace;}
+  .get{background:#dbeafe;color:#1e40af;} .post{background:#dcfce7;color:#15803d;}
+  .path{font-family:monospace;font-size:0.82rem;}
+  .role-tag{font-size:0.7rem;padding:0.15rem 0.4rem;border-radius:20px;font-weight:700;display:inline-block;margin:0.1rem;}
+  .p-tag{background:#fef9c3;color:#854d0e;} .c-tag{background:#ede9fe;color:#7c3aed;} .o-tag{background:#fce7f3;color:#9d174d;}
+
+  /* Role Switcher */
+  .role-dash{background:var(--card);border-radius:16px;padding:2rem;box-shadow:0 2px 12px rgba(0,0,0,0.08);}
+  .role-tabs{display:flex;gap:0.6rem;margin-bottom:1.5rem;flex-wrap:wrap;}
+  .role-tab{padding:0.5rem 1.2rem;border-radius:20px;font-size:0.85rem;font-weight:700;cursor:pointer;border:2px solid #e2e8f0;transition:all 0.2s;background:white;}
+  .role-tab:hover{transform:translateY(-2px);}
+  .role-tab.passenger.active{background:#fefce8;border-color:#fbbf24;color:#78350f;}
+  .role-tab.conductor.active{background:#ede9fe;border-color:#a78bfa;color:#4c1d95;}
+  .role-tab.operator.active{background:#fce7f3;border-color:#f9a8d4;color:#831843;}
+  .role-view{display:none;} .role-view.active{display:block;}
+  .dash-card{background:#f8faff;border-radius:12px;padding:1.2rem;border-left:4px solid var(--kle-blue);margin-bottom:1rem;}
+  .dash-card h4{font-size:0.9rem;font-weight:700;margin-bottom:0.5rem;}
+  .dash-card p{font-size:0.82rem;color:var(--muted);}
+  .action-list{list-style:none;margin-top:0.5rem;}
+  .action-list li{font-size:0.82rem;padding:0.3rem 0;color:var(--text);}
+  .action-list li::before{content:"✓ ";color:var(--success);font-weight:700;}
+  .action-list li.blocked::before{content:"✗ ";color:var(--danger);}
+
+  footer{text-align:center;padding:2rem;color:var(--muted);font-size:0.8rem;border-top:1px solid #e2e8f0;margin-top:3rem;}
+
+  @media(max-width:700px){.form-row{grid-template-columns:1fr;}.flow-steps{flex-direction:column;}.flow-step:not(:last-child)::after{content:'↓';right:auto;left:50%;top:auto;bottom:-20px;}}
+</style>
+</head>
+<body>
+<div class="header">
+  <p style="font-size:0.8rem;letter-spacing:2px;text-transform:uppercase;color:#6ee7b7;">KLE Technological University · Team 3 · CSE</p>
+  <h1>🚌 Constraint-Based Bus Timetable Scheduling</h1>
+  <p>Engines talking to each other — E4 → E3 → E2 → E1 → E2</p>
+  <div class="sprint-badge">S4 — INTEGRATION & FEATURE COMPLETION</div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="showPanel('booking')">🎟️ Seat Booking Sim</div>
+  <div class="tab" onclick="showPanel('disruption')">⚠️ Disruption Flow</div>
+  <div class="tab" onclick="showPanel('apis')">🔌 API Contracts</div>
+  <div class="tab" onclick="showPanel('roles')">👤 Role Dashboards</div>
+</div>
+
+<div class="content">
+
+  <!-- BOOKING SIMULATOR -->
+  <div class="panel active" id="panel-booking">
+    <div class="section-title">Live Seat Booking Simulator</div>
+    <div class="section-sub">Click an available seat to select it, then fill in details and book. This demonstrates the full E4→E3→E2 booking pipeline with the UNIQUE(trip_id, seat_no) constraint in action.</div>
+
+    <div class="bus-container">
+      <div class="bus-header">
+        <div>
+          <h3 style="font-size:1.1rem;font-weight:700;color:#064e3b">🚌 BUS-101 · Trip T-005</h3>
+          <div class="bus-info">Route: <strong>Hubli → Dharwad</strong> · Dep: <strong>09:00</strong> · 42 seats · <span id="seat-count">38 available</span></div>
+        </div>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+          <span style="background:#1a3a6b;color:white;padding:0.3rem 0.8rem;border-radius:20px;font-size:0.8rem;font-weight:600">RUNNING</span>
+          <span style="background:#fef9c3;color:#854d0e;padding:0.3rem 0.8rem;border-radius:20px;font-size:0.8rem;font-weight:600">+5 min delay</span>
+        </div>
+      </div>
+
+      <div class="bus-body">
+        <div class="bus-top">
+          <div class="driver-area">🧑‍✈️ Driver</div>
+          <div style="font-size:0.8rem;color:var(--muted);">← Front</div>
+          <div class="door-area">🚪 Door</div>
+        </div>
+        <div id="seat-grid" class="seat-grid"></div>
+      </div>
+
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#dcfce7;border:2px solid #86efac"></div> Available</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#fee2e2;border:2px solid #fca5a5"></div> Booked</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#1a3a6b;border:2px solid #2563eb"></div> Your Selection</div>
+      </div>
+    </div>
+
+    <div class="booking-panel">
+      <h3>📋 Book Selected Seat: <span id="selected-seat-label" style="color:#064e3b">None selected</span></h3>
+
+      <div style="margin-bottom:1rem;">
+        <div style="font-size:0.8rem;color:var(--muted);font-weight:600;margin-bottom:0.5rem;">Booking as:</div>
+        <div class="role-toggle">
+          <button class="role-btn active" onclick="setRole('ONLINE',this)">🌐 Passenger (Online)</button>
+          <button class="role-btn" onclick="setRole('ON_SPOT',this)">🎫 Conductor (On-Spot)</button>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Passenger Name</label>
+          <input type="text" id="passenger-name" placeholder="e.g. Ravi Kumar" value="Ravi Kumar">
+        </div>
+        <div class="form-group">
+          <label id="channel-label">Email (Online)</label>
+          <input type="text" id="passenger-id" placeholder="ravi@example.com" value="ravi@example.com">
+        </div>
+      </div>
+      <button class="book-btn" onclick="bookSeat()">🎟️ Book Seat (POST /api/trips/T005/bookings)</button>
+
+      <div class="booking-log" id="booking-log">
+<span class="log-info">// Booking engine ready. Select a seat and click Book.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- DISRUPTION FLOW -->
+  <div class="panel" id="panel-disruption">
+    <div class="section-title">Disruption & Rescheduling Flow</div>
+    <div class="section-sub">Walk through the full E4→E3→E2→E1→E2 disruption handling pipeline step by step. Click each step to see what happens inside each engine.</div>
+
+    <div class="flow-diagram">
+      <h3 style="font-size:1rem;font-weight:700;margin-bottom:1.2rem;color:#064e3b">🔴 Scenario: Bus BUS-101 (Trip T-005) has broken down at Stop S3</h3>
+      <div class="flow-steps" id="flow-steps">
+        <div class="flow-step">
+          <div class="step-label">Step 1</div>
+          <div class="step-box e4-box" onclick="showStep(0)">E4<br>Conductor Reports</div>
+          <div class="step-desc">POST /feedback<br>{type: BREAKDOWN}</div>
+        </div>
+        <div class="flow-step">
+          <div class="step-label">Step 2</div>
+          <div class="step-box e3-box" onclick="showStep(1)">E3<br>Queue Event</div>
+          <div class="step-desc">Validates role + trip.<br>Queues to E2.</div>
+        </div>
+        <div class="flow-step">
+          <div class="step-label">Step 3</div>
+          <div class="step-box e2-box" onclick="showStep(2)">E2<br>Store Feedback</div>
+          <div class="step-desc">INSERT feedback.<br>Alert → Operator.</div>
+        </div>
+        <div class="flow-step">
+          <div class="step-label">Step 4</div>
+          <div class="step-box e4-box" onclick="showStep(3)">E4<br>Operator Approves</div>
+          <div class="step-desc">POST /disruptions/<br>event_id/approve</div>
+        </div>
+        <div class="flow-step">
+          <div class="step-label">Step 5</div>
+          <div class="step-box e3-box" onclick="showStep(4)">E3<br>Call E1</div>
+          <div class="step-desc">solve({trip_id,<br>type, delay_min})</div>
+        </div>
+        <div class="flow-step">
+          <div class="step-label">Step 6</div>
+          <div class="step-box e1-box" onclick="showStep(5)">E1<br>Find Replacement</div>
+          <div class="step-desc">Min-heap ranking.<br>Returns changes[].</div>
+        </div>
+        <div class="flow-step">
+          <div class="step-label">Step 7</div>
+          <div class="step-box e3-box" onclick="showStep(6)">E3<br>Grant Locks</div>
+          <div class="step-desc">Lock all affected<br>resources.</div>
+        </div>
+        <div class="flow-step">
+          <div class="step-label">Step 8</div>
+          <div class="step-box e2-box" onclick="showStep(7)">E2<br>Commit Schedule</div>
+          <div class="step-desc">commit_schedule().<br>ACID transaction.</div>
+        </div>
+        <div class="flow-step">
+          <div class="step-label">Step 9</div>
+          <div class="step-box ok-box" onclick="showStep(8)">E4<br>WebSocket Push</div>
+          <div class="step-desc">schedule.changed<br>to all subscribers.</div>
+        </div>
+      </div>
+
+      <div id="step-detail" style="margin-top:1.5rem;background:#f8faff;border-radius:12px;padding:1.3rem;border:1px solid #e2e8f0;display:none;">
+      </div>
+
+      <div style="margin-top:1.5rem;">
+        <button class="book-btn" style="background:#064e3b;" onclick="simulateFlow()">▶️ Auto-Play Full Scenario</button>
+        <button class="book-btn" style="background:#64748b;margin-left:0.5rem;" onclick="resetFlow()">⟳ Reset</button>
+      </div>
+    </div>
+
+    <div style="background:var(--card);border-radius:12px;padding:1.3rem;box-shadow:0 2px 8px rgba(0,0,0,0.07);">
+      <h3 style="font-size:1rem;font-weight:700;color:#064e3b;margin-bottom:0.5rem;">Failure Handling</h3>
+      <table style="width:100%;border-collapse:collapse;font-size:0.83rem;">
+        <thead><tr style="background:#064e3b;color:white;"><th style="padding:0.5rem 0.8rem;text-align:left;">Failure</th><th style="padding:0.5rem 0.8rem;text-align:left;">What Happens</th></tr></thead>
+        <tbody>
+          <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:0.5rem 0.8rem;">No feasible replacement bus</td><td style="padding:0.5rem 0.8rem;color:var(--muted);">E1 returns NO_FEASIBLE. Operator notified to intervene manually. Trip → CANCELLED.</td></tr>
+          <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:0.5rem 0.8rem;">E2 commit fails (DB error)</td><td style="padding:0.5rem 0.8rem;color:var(--muted);">ROLLBACK. All locks released. Previous schedule kept. E3 retries or escalates.</td></tr>
+          <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:0.5rem 0.8rem;">Conductor offline (no network)</td><td style="padding:0.5rem 0.8rem;color:var(--muted);">Client queues request with seq_no. Sends when network restored. Stale check-ins rejected.</td></tr>
+          <tr><td style="padding:0.5rem 0.8rem;">WebSocket drops mid-update</td><td style="padding:0.5rem 0.8rem;color:var(--muted);">Client falls back to polling /api/trips/{id}/status every 10s automatically.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- API TABLE -->
+  <div class="panel" id="panel-apis">
+    <div class="section-title">API Contracts — Full Specification</div>
+    <div class="section-sub">All REST endpoints defined during S4 integration. E4 exposes these; E3 validates authorization and passes to E2 for persistence.</div>
+
+    <table class="api-table">
+      <thead><tr><th>Method</th><th>Endpoint</th><th>Who Can Call</th><th>Request Body</th><th>Response</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><span class="method post">POST</span></td>
+          <td class="path">/api/trips/{trip_id}/bookings</td>
+          <td><span class="role-tag p-tag">Passenger</span><span class="role-tag c-tag">Conductor</span></td>
+          <td style="font-size:0.78rem;font-family:monospace">{seat_no, passenger_name, channel, client_request_id}</td>
+          <td style="font-size:0.78rem">201 {booking_id, status: CONFIRMED}<br>409 {error: SEAT_TAKEN}</td>
+        </tr>
+        <tr>
+          <td><span class="method get">GET</span></td>
+          <td class="path">/api/trips/{trip_id}/seats</td>
+          <td><span class="role-tag p-tag">Passenger</span><span class="role-tag c-tag">Conductor</span><span class="role-tag o-tag">Operator</span></td>
+          <td style="font-size:0.78rem;font-family:monospace">—</td>
+          <td style="font-size:0.78rem">200 [{seat_no, status}…]</td>
+        </tr>
+        <tr>
+          <td><span class="method post">POST</span></td>
+          <td class="path">/api/trips/{trip_id}/location</td>
+          <td><span class="role-tag c-tag">Conductor</span></td>
+          <td style="font-size:0.78rem;font-family:monospace">{stop_id, event: ARRIVED|DEPARTED, reported_at, seq_no}</td>
+          <td style="font-size:0.78rem">200 {accepted: true, delay_min}<br>200 {accepted: false, reason: STALE}</td>
+        </tr>
+        <tr>
+          <td><span class="method post">POST</span></td>
+          <td class="path">/api/trips/{trip_id}/feedback</td>
+          <td><span class="role-tag c-tag">Conductor</span></td>
+          <td style="font-size:0.78rem;font-family:monospace">{type: BREAKDOWN|DELAY|…, remark, client_request_id}</td>
+          <td style="font-size:0.78rem">202 {feedback_id}<br>+ alert pushed to operator</td>
+        </tr>
+        <tr>
+          <td><span class="method post">POST</span></td>
+          <td class="path">/api/disruptions/{event_id}/approve</td>
+          <td><span class="role-tag o-tag">Operator</span></td>
+          <td style="font-size:0.78rem;font-family:monospace">—</td>
+          <td style="font-size:0.78rem">202 {event_id, status: IN_PROGRESS}</td>
+        </tr>
+        <tr>
+          <td><span class="method get">GET</span></td>
+          <td class="path">/api/routes?from=&to=&date=</td>
+          <td><span class="role-tag p-tag">Passenger</span></td>
+          <td style="font-size:0.78rem;font-family:monospace">?from=stop_id&to=stop_id&date=</td>
+          <td style="font-size:0.78rem">200 [{trip_id, dep, arr, available_seats}…]</td>
+        </tr>
+        <tr>
+          <td><span class="method get">GET</span></td>
+          <td class="path">/api/operator/dashboard</td>
+          <td><span class="role-tag o-tag">Operator</span></td>
+          <td style="font-size:0.78rem;font-family:monospace">—</td>
+          <td style="font-size:0.78rem">200 {active_trips, disruptions, pending_approvals}</td>
+        </tr>
+        <tr>
+          <td><span class="method get">GET</span></td>
+          <td class="path">/api/e1/snapshot/{route_id}</td>
+          <td style="font-size:0.78rem;color:var(--muted)">E1 internal (server-to-server)</td>
+          <td style="font-size:0.78rem;font-family:monospace">—</td>
+          <td style="font-size:0.78rem">200 {trips[], buses[], drivers[], platforms[]} (time-window snapshot)</td>
+        </tr>
+        <tr>
+          <td style="font-size:0.78rem;font-family:monospace;color:#064e3b;font-weight:700" colspan="2">WS /ws/trip/{trip_id}</td>
+          <td><span class="role-tag p-tag">Passenger</span><span class="role-tag c-tag">Conductor</span></td>
+          <td colspan="2" style="font-size:0.78rem">Events: trip.location.updated, schedule.changed — JSON {trip_id, payload}</td>
+        </tr>
+        <tr>
+          <td style="font-size:0.78rem;font-family:monospace;color:#064e3b;font-weight:700" colspan="2">WS /ws/operator/dashboard</td>
+          <td><span class="role-tag o-tag">Operator</span></td>
+          <td colspan="2" style="font-size:0.78rem">Events: feedback.alert, schedule.changed — real-time disruption feed</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ROLE DASHBOARDS -->
+  <div class="panel" id="panel-roles">
+    <div class="section-title">Role-Based Access Demo</div>
+    <div class="section-sub">Switch between roles to see what each user can and cannot do. Every API validates role before processing the request.</div>
+
+    <div class="role-dash">
+      <div class="role-tabs">
+        <button class="role-tab passenger active" onclick="switchRole('passenger',this)">🧑 Passenger</button>
+        <button class="role-tab conductor" onclick="switchRole('conductor',this)">🎫 Conductor</button>
+        <button class="role-tab operator" onclick="switchRole('operator',this)">🏢 Operator</button>
+      </div>
+
+      <div class="role-view active" id="role-passenger">
+        <div class="dash-card" style="border-left-color:#fbbf24;">
+          <h4>🧑 Passenger Dashboard</h4>
+          <p>Search trips, view own bookings, track bus location in real-time via WebSocket.</p>
+        </div>
+        <ul class="action-list">
+          <li>Search routes by source, destination, and date</li>
+          <li>View available seats on a trip</li>
+          <li>Book a seat online (POST /api/trips/{id}/bookings)</li>
+          <li>View own booking history</li>
+          <li>Cancel own confirmed booking</li>
+          <li>Subscribe to real-time trip location updates (WebSocket)</li>
+          <li class="blocked">Report a breakdown → 403 FORBIDDEN</li>
+          <li class="blocked">View all trips (operator view) → 403 FORBIDDEN</li>
+          <li class="blocked">Approve disruption events → 403 FORBIDDEN</li>
+        </ul>
+      </div>
+
+      <div class="role-view" id="role-conductor">
+        <div class="dash-card" style="border-left-color:#a78bfa;">
+          <h4>🎫 Conductor Dashboard</h4>
+          <p>Manage assigned trips only. Issue on-spot tickets, check-in at stops, report disruptions.</p>
+        </div>
+        <ul class="action-list">
+          <li>View trips assigned to self (filtered by conductor_id)</li>
+          <li>Issue on-spot ticket (POST /api/trips/{id}/bookings, channel: ON_SPOT)</li>
+          <li>Check in at a stop (POST /api/trips/{id}/location)</li>
+          <li>Report delay, breakdown, overcrowding, or road block</li>
+          <li>Use offline mode — requests queued and synced with seq_no</li>
+          <li class="blocked">Access trips NOT assigned to self → 403 FORBIDDEN</li>
+          <li class="blocked">Approve disruption events → 403 FORBIDDEN</li>
+          <li class="blocked">View all passengers' bookings → 403 FORBIDDEN</li>
+        </ul>
+      </div>
+
+      <div class="role-view" id="role-operator">
+        <div class="dash-card" style="border-left-color:#f9a8d4;">
+          <h4>🏢 Operator Dashboard</h4>
+          <p>Full control. Approve rescheduling, manage master data (buses, drivers, routes), view all trips.</p>
+        </div>
+        <ul class="action-list">
+          <li>View real-time operator dashboard (all active trips)</li>
+          <li>Receive live disruption alerts via WebSocket</li>
+          <li>Approve disruption events → triggers E1 rescheduling</li>
+          <li>View all trips, all bookings, all conductor assignments</li>
+          <li>Manage master data: add buses, drivers, routes, platforms</li>
+          <li>Assign conductors to trips</li>
+          <li>Cancel any trip (even if running)</li>
+          <li>View schedule snapshot for any route and time window</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer>Constraint-Based Bus Timetable Scheduling · Team 3 · KLE Technological University · CSE · 2024–25</footer>
+
+<script>
+// Tab switching
+function showPanel(id) {
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('panel-'+id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// Generate seat grid
+const preBooked = [3,7,12,15,21,28]; // already booked seats
+let selectedSeat = null;
+let bookingChannel = 'ONLINE';
+let bookedSeats = [...preBooked];
+
+function renderSeats() {
+  const grid = document.getElementById('seat-grid');
+  grid.innerHTML = '';
+  for(let i=1; i<=42; i++) {
+    const col = ((i-1)%4);
+    if(col===0 && i>1) {
+      // aisle after every 2 columns
+    }
+    const seat = document.createElement('div');
+    seat.className = 'seat ' + (bookedSeats.includes(i)?'booked': i===selectedSeat?'selected':'available');
+    seat.textContent = i;
+    seat.title = bookedSeats.includes(i)?'Already booked':'Click to select seat '+i;
+    seat.onclick = () => selectSeat(i);
+    // Insert aisle divider
+    if((i-1)%4===2) { const aisle=document.createElement('div'); aisle.className='seat aisle'; grid.appendChild(aisle); }
+    grid.appendChild(seat);
+  }
+  document.getElementById('seat-count').textContent = (42-bookedSeats.length)+' available';
+}
+
+function selectSeat(n) {
+  if(bookedSeats.includes(n)) return;
+  selectedSeat = n;
+  document.getElementById('selected-seat-label').textContent = 'Seat #'+n;
+  renderSeats();
+}
+
+function setRole(role, btn) {
+  bookingChannel = role;
+  document.querySelectorAll('.role-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('channel-label').textContent = role==='ONLINE'?'Email (Online)':'Conductor ID';
+  document.getElementById('passenger-id').placeholder = role==='ONLINE'?'ravi@example.com':'COND-042';
+  document.getElementById('passenger-id').value = role==='ONLINE'?'ravi@example.com':'COND-042';
+}
+
+function log(msg, type='info') {
+  const l = document.getElementById('booking-log');
+  const span = document.createElement('div');
+  span.className = 'log-'+type;
+  span.textContent = '['+new Date().toLocaleTimeString()+'] '+msg;
+  l.appendChild(span);
+  l.scrollTop = l.scrollHeight;
+}
+
+function bookSeat() {
+  if(!selectedSeat) { log('ERROR: No seat selected!','error'); return; }
+  const name = document.getElementById('passenger-name').value.trim() || 'Unknown';
+  const reqId = 'REQ-'+Math.random().toString(36).slice(2,8).toUpperCase();
+  log(`→ E4: POST /api/trips/T005/bookings`, 'info');
+  log(`  Payload: {seat_no:${selectedSeat}, passenger_name:"${name}", channel:${bookingChannel}, client_request_id:"${reqId}"}`, 'info');
+  setTimeout(()=>{
+    log('→ E3: Requesting seat lock (trip:T005, seat:'+selectedSeat+')', 'info');
+  },400);
+  setTimeout(()=>{
+    if(bookedSeats.includes(selectedSeat)) {
+      log('← E3: Lock DENIED — seat already locked by another request', 'error');
+      log('← E4: 409 SEAT_TAKEN — please choose another seat', 'error');
+    } else {
+      log('← E3: Seat lock GRANTED to this request', 'success');
+      setTimeout(()=>{
+        log('→ E2: book_seat(T005, '+selectedSeat+', "'+name+'", '+bookingChannel+', "'+reqId+'")', 'info');
+      },200);
+      setTimeout(()=>{
+        log('  E2: SELECT FOR UPDATE → no existing booking → INSERT INTO bookings', 'info');
+        log('  E2: COMMIT → booking_id: BK-'+Math.floor(Math.random()*9000+1000), 'success');
+      },600);
+      setTimeout(()=>{
+        log('→ E3: Releasing seat lock', 'info');
+        log('← E4: 201 CONFIRMED — Seat #'+selectedSeat+' booked for '+name+' ✅', 'success');
+        bookedSeats.push(selectedSeat);
+        selectedSeat = null;
+        document.getElementById('selected-seat-label').textContent = 'None selected';
+        renderSeats();
+      },1000);
+    }
+  },800);
+}
+renderSeats();
+
+// Disruption Flow
+const stepDetails = [
+  {eng:'E4',title:'Conductor Reports Breakdown',color:'#c2410c',bg:'#fff7ed',detail:`Conductor opens app on assigned trip T-005 and submits:<br><code style="background:#1e293b;color:#94a3b8;padding:4px 8px;border-radius:4px;font-size:0.82rem;">POST /api/trips/T005/feedback<br>{ type: "BREAKDOWN", remark: "Engine failure at stop S3", client_request_id: "REQ-A7K2" }</code><br><br>E4 checks: Is conductor assigned to T005? ✅ Role = CONDUCTOR? ✅ Passes to E3.`},
+  {eng:'E3',title:'Validate & Queue Event',color:'#047857',bg:'#d1fae5',detail:`E3 validates: trip exists, conductor is assigned to it, event type is valid.<br>Creates a disruption event and places it in the EDF priority queue (deadline = trip scheduled arrival time).<br>Passes to E2 for storage.`},
+  {eng:'E2',title:'Store Feedback & Alert Operator',color:'#0369a1',bg:'#e0f2fe',detail:`E2 executes:<br><code style="background:#1e293b;color:#94a3b8;padding:4px 8px;border-radius:4px;font-size:0.82rem;">INSERT INTO feedback (trip_id=T005, type=BREAKDOWN, ...)<br>INSERT INTO disruption_events (trip_id=T005, status=PENDING, ...)</code><br><br>E4 pushes <code>feedback.alert</code> via WebSocket to all subscribed operators.`},
+  {eng:'E4',title:'Operator Approves Rescheduling',color:'#c2410c',bg:'#fff7ed',detail:`Operator sees the alert on dashboard and clicks Approve:<br><code style="background:#1e293b;color:#94a3b8;padding:4px 8px;border-radius:4px;font-size:0.82rem;">POST /api/disruptions/EVT-021/approve</code><br><br>E4 returns: <code>202 { event_id: EVT-021, status: IN_PROGRESS }</code>. Passes to E3.`},
+  {eng:'E3',title:'Request E1 to Solve',color:'#047857',bg:'#d1fae5',detail:`E3 calls E1's internal solve function:<br><code style="background:#1e293b;color:#94a3b8;padding:4px 8px;border-radius:4px;font-size:0.82rem;">solve({ event_id: EVT-021, trip_id: T005, type: BREAKDOWN, delay_min: 0 })</code><br><br>E1 receives a snapshot of trips, buses, drivers, and platforms for this route's time window from E2.`},
+  {eng:'E1',title:'Find Replacement Bus',color:'#7c3aed',bg:'#ede9fe',detail:`E1 runs the scheduling algorithm:<br>1. Load all buses for route Hubli→Dharwad in time window<br>2. Filter: remove buses with overlapping trips (conflict detection)<br>3. Rank remaining buses by disruption score (min-heap)<br>4. Return: <code>{ status: FEASIBLE, changes: [{trip_id: T005, new_bus_id: BUS-205}], affected_trips: [] }</code>`},
+  {eng:'E3',title:'Acquire Resource Locks',color:'#047857',bg:'#d1fae5',detail:`E3 acquires locks on all affected resources before E2 commits:<br>• Lock BUS-205 (new bus)<br>• Lock Trip T005 record<br>All locks must be granted before proceeding. If any lock fails, retry or escalate to operator.`},
+  {eng:'E2',title:'Commit New Schedule (ACID)',color:'#0369a1',bg:'#e0f2fe',detail:`E2 executes commit_schedule in a single transaction:<br><code style="background:#1e293b;color:#94a3b8;padding:4px 8px;border-radius:4px;font-size:0.82rem;">BEGIN;<br>  UPDATE trips SET bus_id=BUS-205, status=RUNNING WHERE trip_id=T005;<br>  UPDATE buses SET status=IN_TRANSIT WHERE bus_id=BUS-205;<br>  UPDATE disruption_events SET status=RESOLVED WHERE event_id=EVT-021;<br>COMMIT;</code><br><br>On failure: ROLLBACK, locks released, operator notified.`},
+  {eng:'E4',title:'Push Update via WebSocket',color:'#15803d',bg:'#f0fdf4',detail:`E4 broadcasts to all subscribers:<br><code style="background:#1e293b;color:#94a3b8;padding:4px 8px;border-radius:4px;font-size:0.82rem;">{ event: "schedule.changed", trip_id: "T005", payload: { bus_id: "BUS-205", status: "RUNNING", delay_min: 12 } }</code><br><br>✅ Passengers tracking T-005 see the update. Operator dashboard refreshes. Conductor app confirms new assignment.`},
+];
+
+let flowInterval = null;
+let currentStep = -1;
+
+function showStep(i) {
+  const s = stepDetails[i];
+  document.getElementById('step-detail').style.display = 'block';
+  document.getElementById('step-detail').innerHTML = `
+    <div style="display:flex;align-items:center;gap:0.8rem;margin-bottom:0.8rem;">
+      <span style="background:${s.bg};color:${s.color};font-weight:700;padding:0.3rem 0.8rem;border-radius:20px;font-size:0.85rem;">Step ${i+1} · ${s.eng}</span>
+      <strong style="color:var(--kle-blue)">${s.title}</strong>
+    </div>
+    <div style="font-size:0.85rem;line-height:1.6;color:var(--text)">${s.detail}</div>`;
+  document.querySelectorAll('.step-box').forEach((b,j)=>{
+    b.classList.toggle('hl',j===i);
+  });
+  currentStep = i;
+}
+
+function simulateFlow() {
+  let i = 0;
+  if(flowInterval) clearInterval(flowInterval);
+  flowInterval = setInterval(()=>{
+    if(i>=stepDetails.length){ clearInterval(flowInterval); return; }
+    showStep(i++);
+  },1800);
+}
+
+function resetFlow() {
+  if(flowInterval) clearInterval(flowInterval);
+  document.querySelectorAll('.step-box').forEach(b=>b.classList.remove('hl'));
+  document.getElementById('step-detail').style.display = 'none';
+  currentStep = -1;
+}
+
+// Role switcher
+function switchRole(role, btn) {
+  document.querySelectorAll('.role-view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.role-tab').forEach(t=>{t.classList.remove('active');});
+  document.getElementById('role-'+role).classList.add('active');
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>
+
