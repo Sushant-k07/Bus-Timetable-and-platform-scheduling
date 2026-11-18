@@ -7,7 +7,8 @@
   "scripts": {
     "start": "node --env-file=../.env src/server.js",
     "dev": "node --watch --env-file=../.env src/server.js",
-    "test": "node --env-file-if-exists=../.env --test"
+    "test": "node --env-file-if-exists=../.env --import ./test/use-test-db.js --test --test-concurrency=1 --test-global-setup=./test/global-setup.js \"test/**/*.test.js\"",
+    "db:reset": "node --env-file=../.env scripts/db-reset.js"
   },
   "engines": {
     "node": ">=22"

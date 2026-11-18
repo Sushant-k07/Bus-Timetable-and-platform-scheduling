@@ -14,6 +14,8 @@ function readSetting(name, defaultValue) {
 
 export const config = {
   port: Number(readSetting('PORT', '4000')),
+  // Time zone used to decide which calendar day a trip belongs to (search by date).
+  timezone: readSetting('APP_TIMEZONE', 'Asia/Kolkata'),
   db: {
     host: readSetting('DB_HOST', 'localhost'),
     port: Number(readSetting('DB_PORT', '5432')),
