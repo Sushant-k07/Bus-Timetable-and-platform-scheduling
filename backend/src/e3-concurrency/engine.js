@@ -148,7 +148,14 @@ export function createConcurrencyEngine({
       for (let attempt = 1; attempt <= maxSolveAttempts; attempt++) {
         const solution = await solve(event);
         if (solution?.status !== 'FEASIBLE') {
-          return markNoFeasible(event, { affected_trips: solution?.affected_trips ?? [] });
+          return markNoFeasible(event, { affected_trips: solution?.affected_trips ?? [], reason: solution?.reason });
+        }
+        // Nothing needs to move (e.g. a delay that pushes no other trip):
+        // no locks or commit needed, the event is simply resolved.
+        if (solution.changes.length === 0) {
+          const resolved = await db.updateDisruptionStatus(event.event_id, { from: ['IN_PROGRESS'], to: 'RESOLVED' });
+          if (!resolved.ok) throw new Error(`Could not resolve event ${event.event_id}: ${resolved.error}`);
+          return { event_id: event.event_id, trip_id: event.trip_id, status: 'RESOLVED', changes: [], affected_trips: solution.affected_trips ?? [] };
         }
         const lock = await acquireAll(resourceLocks, resourceKeys(solution.changes), { timeoutMs: resourceLockTimeoutMs });
         if (!lock.granted) {

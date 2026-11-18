@@ -1,12 +1,20 @@
-// E1: Trip Scheduling and Route Optimization Engine (owner: Student A)
+// E1: Trip Scheduling and Route Optimization Engine (owner: Siddalingesh Halyal)
 //
-// Pure algorithms that work on an in-memory snapshot. E1 never talks to the
-// database directly: E2 gives it a snapshot, and E1 returns only the changes.
-// Planned public interface (handbook 4.19), filled in during Phase 4:
-//   solve({ event_id, trip_id, type, delay_min })
-//     -> { status: 'FEASIBLE' | 'NO_FEASIBLE', changes: [], affected_trips: [] }
-// Internal parts: conflict detection (hash map + interval overlap),
-// replacement search (filter + min-heap + greedy), delay propagation (BFS),
-// platform allocation (graph colouring), schedule validator.
+// The engine's only public entry. Pure algorithms on an in-memory snapshot:
+// E1 never talks to the database. E2 gives it a snapshot, E1 returns only
+// the changes, E3 locks and E2 commits them (handbook 4.12, 4.20).
+//   solve(event, snapshot)                handbook 4.19 solve(), pure
+//   createSolver({ getTrip, getSnapshot }) async solve(event) for E3
+// Algorithms (handbook 4.18):
+//   detectConflicts / validateSchedule    hash map + interval overlap
+//   replaceBus, candidatesFor             filter + min-heap + greedy (flowchart 1)
+//   propagateDelay                        dependency graph + BFS (flowchart 2)
+//   allocatePlatforms                     conflict graph colouring
 
-export {};
+export { solve, createSolver } from './solve.js';
+export { Timetable, overlaps, PLATFORM_OCCUPY_MIN } from './timetable.js';
+export { detectConflicts, validateSchedule } from './conflicts.js';
+export { replaceBus, candidatesFor, disruptionCost, earliestFreeStart, SMALL_BUS_PENALTY } from './replacement.js';
+export { propagateDelay, buildDependents } from './delay-propagation.js';
+export { allocatePlatforms, buildConflictGraph } from './platform-colouring.js';
+export { MinHeap } from './min-heap.js';

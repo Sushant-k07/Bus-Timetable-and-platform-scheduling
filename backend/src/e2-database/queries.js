@@ -34,6 +34,19 @@ export async function searchTrips({ from_stop_id, to_stop_id, date }) {
   return rows;
 }
 
+// getTrip: one trip row (resources, times, status, delay), or null.
+// Used by E1's solver to choose the snapshot time window around the trip,
+// and later by E4 for trip status.
+export async function getTrip(trip_id) {
+  const { rows } = await pool.query(
+    `SELECT trip_id, route_id, bus_id, driver_id, conductor_id, platform_id,
+            sched_dep, sched_arr, status, delay_min
+       FROM trips WHERE trip_id = $1`,
+    [trip_id],
+  );
+  return rows[0] ?? null;
+}
+
 // getTripSeats: seat map of one trip: capacity and which seats are taken.
 // Returns { trip_id, capacity, booked_seats: [numbers] } or null if no such trip.
 export async function getTripSeats(trip_id) {

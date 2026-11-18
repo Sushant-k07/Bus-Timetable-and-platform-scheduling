@@ -17,4 +17,4 @@ export { commitSchedule, getSnapshot, PLATFORM_OCCUPY_MIN } from './schedule.js'
 export {
   storeLocationUpdate, storeFeedback, openDisruptionEvent, updateDisruptionStatus,
 } from './conductor-events.js';
-export { searchTrips, getTripSeats, getLastLocation } from './queries.js';
+export { searchTrips, getTrip, getTripSeats, getLastLocation } from './queries.js';
