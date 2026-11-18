@@ -29,7 +29,7 @@ Source column: **H** = handbook 4.19, **S4** = S4 portfolio (D3), **+** = added 
 | Method | Path | Who | Body / query | Response | Src |
 |---|---|---|---|---|---|
 | GET | `/api/stops` | anyone | | 200 `[{ stop_id, name, city }]` | + |
-| GET | `/api/routes` | anyone | `?from=stop_id&to=stop_id&date=YYYY-MM-DD` | 200 `[{ trip_id, route_name, dep, arr, available_seats, capacity, fare, status, delay_min }]` | S4 |
+| GET | `/api/routes` | anyone | `?from=stop_id&to=stop_id&date=YYYY-MM-DD` | 200 `[{ trip_id, route_name, dep, arr, available_seats, capacity, fare, status, delay_min, next_available }]`; for a full trip `next_available` = `{ trip_id, dep }` of the next later trip with seats, or null (FR-08) | S4 |
 | GET | `/api/trips/{id}/seats` | logged in | | 200 `[{ seat_no, status: FREE\|BOOKED }]` | S4 |
 | GET | `/api/trips/{id}/status` | logged in | | 200 trip with `status, delay_min, last_location, stops[], seats_available, ...` (poll every 10 s if WebSocket is down) | S4 |
 | POST | `/api/trips/{id}/bookings` | passenger (ONLINE) / assigned conductor (ON_SPOT) | `{ seat_no, passenger_name?, channel?, client_request_id }` | 201 `{ booking_id, status: CONFIRMED, seat_no, fare }` · 200 same booking on resend · 409 SEAT_TAKEN · 422 INVALID_SEAT | H |

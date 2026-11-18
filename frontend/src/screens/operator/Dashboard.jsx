@@ -151,7 +151,7 @@ export default function Dashboard({ date, setDate }) {
                   <td>{t.platform_code ?? '-'}</td>
                   <td><Badge status={t.status} /><div className="small muted">{delayText(t.delay_min)}</div></td>
                   <td className="small">{t.last_location ? `${t.last_location.stop_name} (${fmtTime(t.last_location.reported_at)})` : '-'}</td>
-                  <td>{t.booked_seats}/{t.capacity}</td>
+                  <td>{t.booked_seats}/{t.capacity}{t.on_spot_seats > 0 && <div className="small muted">{t.on_spot_seats} on-spot</div>}</td>
                   <td>
                     {!['COMPLETED', 'CANCELLED'].includes(t.status) && (
                       <button className="btn danger" onClick={() => window.confirm(`Cancel trip ${t.trip_id}? Its bookings are cancelled too.`) && act(() => post(`/api/trips/${t.trip_id}/cancel`), `Trip ${t.trip_id} cancelled`)}>Cancel</button>

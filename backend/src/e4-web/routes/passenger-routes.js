@@ -21,14 +21,21 @@ export function passengerRoutes({ e3, notifier }) {
   });
 
   // routes: trips that go from stop `from` to a LATER stop `to` on `date`
-  // (S4 contract: 200 [{ trip_id, dep, arr, available_seats }]). Full trips
-  // are listed with available_seats 0 so the screen can suggest another.
+  // (S4 contract: 200 [{ trip_id, dep, arr, available_seats }]).
+  // FR-08: a full trip carries next_available = the next later trip for the
+  // same journey that still has seats ({ trip_id, dep }), or null when there
+  // is none that day (the screen then says so clearly).
   r.get('/routes', async (req, res) => {
     const from = v.id(req.query.from, 'from');
     const to = v.id(req.query.to, 'to');
     const date = v.date(req.query.date, 'date') ?? e2.today();
     const trips = await e2.searchTrips({ from_stop_id: from, to_stop_id: to, date });
+    const nextWithSeats = (t) => {
+      const n = trips.find((x) => x.seats_available > 0 && new Date(x.dep_at_from) > new Date(t.dep_at_from));
+      return n ? { trip_id: n.trip_id, dep: n.dep_at_from } : null;
+    };
     res.json(trips.map((t) => ({
+      next_available: t.seats_available > 0 ? null : nextWithSeats(t),
       trip_id: t.trip_id,
       route_id: t.route_id,
       route_name: t.route_name,

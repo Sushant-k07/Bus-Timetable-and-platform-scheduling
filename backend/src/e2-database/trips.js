@@ -18,6 +18,8 @@ const TRIP_SUMMARY = `
   t.conductor_id, cu.name AS conductor_name,
   t.platform_id, p.platform_code,
   (SELECT count(*)::int FROM bookings bk WHERE bk.trip_id = t.trip_id AND bk.status = 'CONFIRMED') AS booked_seats,
+  (SELECT count(*)::int FROM bookings bk WHERE bk.trip_id = t.trip_id AND bk.status = 'CONFIRMED'
+                                           AND bk.channel = 'ON_SPOT') AS on_spot_seats,
   (SELECT json_build_object('stop_id', lu.stop_id, 'stop_name', s.name, 'event', lu.event,
                             'reported_at', lu.reported_at, 'seq_no', lu.seq_no)
      FROM location_updates lu JOIN stops s ON s.stop_id = lu.stop_id

@@ -66,7 +66,15 @@ export default function Search({ onOpen }) {
                   <td>{fmtTime(t.arr)}</td>
                   <td>{t.route_name}</td>
                   <td><Badge status={t.status} /> <span className="small muted">{delayText(t.delay_min)}</span></td>
-                  <td>{t.available_seats > 0 ? `${t.available_seats} free` : <span className="muted">Full</span>}</td>
+                  <td>
+                    {t.available_seats > 0 ? `${t.available_seats} free` : (
+                      <span className="muted">
+                        Full · {t.next_available
+                          ? <>next with seats <button className="link" onClick={() => onOpen(t.next_available.trip_id)}>{fmtTime(t.next_available.dep)}</button></>
+                          : 'no later bus with seats on this day'}
+                      </span>
+                    )}
+                  </td>
                   <td>₹{Number(t.fare).toFixed(0)}</td>
                   <td><button className="btn primary" disabled={t.available_seats === 0} onClick={() => onOpen(t.trip_id)}>Choose seat</button></td>
                 </tr>
