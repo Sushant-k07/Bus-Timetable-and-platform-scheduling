@@ -1,32 +1,32 @@
-// App.jsx: Phase 1 placeholder screen.
-// Shows whether the backend and database are reachable. The real
-// Passenger / Conductor / Operator screens replace this in Phase 6.
+// App.jsx: picks the screen for the logged-in user's role (handbook 4.20:
+// each role sees only its own operations). Not logged in -> login page.
 
-import { useEffect, useState } from 'react';
+import { useAuth } from './lib/auth.jsx';
+import Login from './screens/Login.jsx';
+import PassengerApp from './screens/passenger/PassengerApp.jsx';
+import ConductorApp from './screens/conductor/ConductorApp.jsx';
+import OperatorApp from './screens/operator/OperatorApp.jsx';
 
-// App: loads /api/health once when the page opens and displays the result.
+const SCREENS = { PASSENGER: PassengerApp, CONDUCTOR: ConductorApp, OPERATOR: OperatorApp };
+const ROLE_NAMES = { PASSENGER: 'Passenger', CONDUCTOR: 'Conductor', OPERATOR: 'Control room' };
+
+// App: top bar with who is logged in, and the role's screen below it.
 export default function App() {
-  const [health, setHealth] = useState(null);
-  const [error, setError] = useState(null);
-
-  useEffect(() => {
-    fetch('/api/health')
-      .then((res) => res.json())
-      .then(setHealth)
-      .catch(() => setError('Backend not reachable. Is "npm start" running in backend/?'));
-  }, []);
-
+  const { user, logout } = useAuth();
+  if (!user) return <Login />;
+  const Screen = SCREENS[user.role];
   return (
-    <main style={{ fontFamily: 'system-ui, sans-serif', padding: 24 }}>
-      <h1>Constraint Based Bus Timetable Scheduling</h1>
-      <p>Team 3, KLE Tech. Phase 1 skeleton.</p>
-      {error && <p style={{ color: 'crimson' }}>{error}</p>}
-      {health && (
-        <ul>
-          <li>Backend: {health.status}</li>
-          <li>Database: {health.database}</li>
-        </ul>
-      )}
-    </main>
+    <>
+      <header className="topbar">
+        <span className="brand">🚌 Bus Timetable</span>
+        <span className="row small">
+          <span className="muted">{ROLE_NAMES[user.role]} ·</span> {user.name}
+          <button className="btn" onClick={logout}>Log out</button>
+        </span>
+      </header>
+      <main className="page">
+        {Screen ? <Screen user={user} /> : <p>Unknown role {user.role}</p>}
+      </main>
+    </>
   );
 }

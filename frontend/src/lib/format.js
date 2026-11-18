@@ -1,0 +1,47 @@
+// format.js: dates and times for display. The buses run in India, so times
+// are always shown in Asia/Kolkata, whatever the viewer's computer is set to.
+
+export const TIME_ZONE = 'Asia/Kolkata';
+
+const timeFmt = new Intl.DateTimeFormat('en-IN', { timeZone: TIME_ZONE, hour: '2-digit', minute: '2-digit', hour12: false });
+const dateFmt = new Intl.DateTimeFormat('en-IN', { timeZone: TIME_ZONE, day: 'numeric', month: 'short', year: 'numeric' });
+const isoDateFmt = new Intl.DateTimeFormat('en-CA', { timeZone: TIME_ZONE });
+
+// fmtTime: '08:05' for a date-time (ISO string or Date); '' for nothing.
+export function fmtTime(value) {
+  if (!value) return '';
+  return timeFmt.format(new Date(value));
+}
+
+// fmtDate: '20 Nov 2026'.
+export function fmtDate(value) {
+  if (!value) return '';
+  return dateFmt.format(new Date(value));
+}
+
+// todayISO: today's date in India as 'YYYY-MM-DD' (for date inputs).
+export function todayISO(now = new Date()) {
+  return isoDateFmt.format(now);
+}
+
+// localDateTime: value for an <input type="datetime-local"> showing the
+// India time of `value` ('2026-11-20T08:00').
+export function localDateTime(value) {
+  if (!value) return '';
+  const d = new Date(value);
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {
+    timeZone: TIME_ZONE, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false,
+  }).formatToParts(d).map((p) => [p.type, p.value]));
+  return `${parts.year}-${parts.month}-${parts.day}T${parts.hour === '24' ? '00' : parts.hour}:${parts.minute}`;
+}
+
+// fromLocalDateTime: '2026-11-20T08:00' typed by the operator (India time)
+// -> ISO string with +05:30, as the API expects.
+export function fromLocalDateTime(value) {
+  return value ? `${value}:00+05:30` : null;
+}
+
+// delayText: 'on time', '6 min late'.
+export function delayText(delayMin) {
+  return delayMin > 0 ? `${delayMin} min late` : 'on time';
+}
