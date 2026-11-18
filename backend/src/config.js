@@ -16,6 +16,10 @@ export const config = {
   port: Number(readSetting('PORT', '4000')),
   // Time zone used to decide which calendar day a trip belongs to (search by date).
   timezone: readSetting('APP_TIMEZONE', 'Asia/Kolkata'),
+  // Login tokens (JWT): signed with this secret; valid for this long.
+  // No default for the secret: a guessable secret would let anyone forge logins.
+  jwtSecret: readSetting('JWT_SECRET'),
+  jwtExpiresIn: readSetting('JWT_EXPIRES_IN', '8h'),
   db: {
     host: readSetting('DB_HOST', 'localhost'),
     port: Number(readSetting('DB_PORT', '5432')),

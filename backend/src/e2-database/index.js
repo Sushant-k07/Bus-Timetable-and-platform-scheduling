@@ -18,3 +18,12 @@ export {
   storeLocationUpdate, storeFeedback, openDisruptionEvent, updateDisruptionStatus,
 } from './conductor-events.js';
 export { searchTrips, getTrip, getTripSeats, getLastLocation } from './queries.js';
+export {
+  getUserByEmail, getUserById, createUser, listConductors, setConductorStatus,
+} from './accounts.js';
+export {
+  today, getTripDetail, listTrips, getStopOrder, updateTripState, getNextAffectedDeparture,
+  createTrip, getBooking, listBookingsByUser, listDisruptions, listFeedback,
+  acknowledgeFeedback, getDashboard,
+} from './trips.js';
+export { MASTER_TABLES, listRows, createRow, updateRow, listRoutes, saveRoute } from './master-data.js';

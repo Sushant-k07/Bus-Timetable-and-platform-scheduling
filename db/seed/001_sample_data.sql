@@ -4,16 +4,16 @@
 -- identity counters are moved past them at the end.
 -- All trips are on 2026-11-20 (IST) and are conflict-free.
 --
--- Passwords: password_hash is a placeholder that matches no password, so
--- nobody can log in with seed accounts until login (Phase 5) sets real hashes.
+-- Passwords: every sample account has the password "password123" (scrypt
+-- hash, see backend/src/e4-web/passwords.js). For development only.
 
 INSERT INTO users (user_id, name, email, role, password_hash) VALUES
-  (1, 'Control Room Operator', 'operator@bus.local',   'OPERATOR',  '!seed-no-login'),
-  (2, 'Ravi Patil',            'conductor1@bus.local', 'CONDUCTOR', '!seed-no-login'),
-  (3, 'Meena Kulkarni',        'conductor2@bus.local', 'CONDUCTOR', '!seed-no-login'),
-  (4, 'Anil Desai',            'anil@example.com',     'PASSENGER', '!seed-no-login'),
-  (5, 'Priya Hegde',           'priya@example.com',    'PASSENGER', '!seed-no-login'),
-  (6, 'Kiran Joshi',           'kiran@example.com',    'PASSENGER', '!seed-no-login');
+  (1, 'Control Room Operator', 'operator@bus.local',   'OPERATOR',  'scrypt$7fbb8963ceb2cbf04002fa7934beac93$15f652d112ec46f08394d301f662f0439fc12123353b8eab0c991c4c672c0bf9771b71fdfbc7ed11db9e73d5b248e015e02f51c696e08a16f6340f27d36a551e'),
+  (2, 'Ravi Patil',            'conductor1@bus.local', 'CONDUCTOR', 'scrypt$b8b04dc9380df27cd0c2c545c1408691$07cec196e21b5a6f7641d93260e98c2d6220af367a884db9ec43b3bd3f20464ef40c8a3d7a30df135e262d2f82cd188160606b62626c40cd53310e5a2220c79e'),
+  (3, 'Meena Kulkarni',        'conductor2@bus.local', 'CONDUCTOR', 'scrypt$29f215513b1c9e048591c0c72ea3a89c$cc74a4acefb42d51f06f8b9f9267f32214853fa159f3b613bf20883c61a8670ba47ad3774086249748ff1bfb93f3513656fd62b0724a3716ce89ab6ef37bf755'),
+  (4, 'Anil Desai',            'anil@example.com',     'PASSENGER', 'scrypt$755538cfd10717fbc09bd5c84db29fac$bbcadb68d9891ed001efda46b361383da540e696877e95a6c940a0910a8457d4c057e652016bb5665a51497e35ad64ca631f9dcc2cf6cc0b2d43da90de762db8'),
+  (5, 'Priya Hegde',           'priya@example.com',    'PASSENGER', 'scrypt$0018697dbcb1247c164eda2c22efdb21$59842337aeed4e97c8f4491f86507ad97ec3538559c3df53700514ee8c90b5ab75f828afa2268b9a69f1bbde4499a17c72a1b8f5ee1cfe408c4d594a84a4040d'),
+  (6, 'Kiran Joshi',           'kiran@example.com',    'PASSENGER', 'scrypt$3477d9ca9db34f989772f7240209fdc6$71d097705ae70b6664e44f4c7cd6d6edd584fa31d258b80fe44856a8ae124f0695174c717499e1a10b9c14f238377a579d64e01adda5bea3d5d3012a87101cfc');
 
 INSERT INTO conductors (conductor_id, user_id, status) VALUES
   (1, 2, 'ACTIVE'),

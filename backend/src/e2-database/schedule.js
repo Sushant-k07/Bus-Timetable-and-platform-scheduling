@@ -34,7 +34,7 @@ function validateChanges(changes) {
 // departures are less than 15 minutes apart.
 // Why here and not as a constraint: the window uses interval arithmetic that
 // PostgreSQL does not allow inside an exclusion constraint.
-async function findPlatformClashes(client, tripIds) {
+export async function findPlatformClashes(client, tripIds) {
   const { rows } = await client.query(
     `SELECT a.trip_id AS trip_id, b.trip_id AS other_trip_id, a.platform_id
        FROM trips a

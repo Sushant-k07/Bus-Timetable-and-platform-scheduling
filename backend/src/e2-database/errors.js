@@ -17,6 +17,7 @@ export class E2Error extends Error {
 const UNIQUE_CONSTRAINT_CODES = {
   bookings_one_active_per_seat: 'SEAT_TAKEN',
   location_updates_trip_id_seq_no_key: 'STALE',
+  users_email_key: 'EMAIL_TAKEN',
 };
 
 // Codes raised by our triggers (003_triggers.sql) as the error message.

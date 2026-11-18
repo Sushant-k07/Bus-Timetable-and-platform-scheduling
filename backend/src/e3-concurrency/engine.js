@@ -81,8 +81,12 @@ export function createConcurrencyEngine({
   // reportLocation: a conductor stop check-in. Queued, so check-ins are
   // stored strictly in arrival order. Resolves with
   // { accepted: true, update_id, delay_min } or { accepted: false, reason }.
-  function reportLocation(update) {
-    return conductorQueue.submit({ kind: 'LOCATION', data: update });
+  // options.onStored(result): runs inside the queue right after an accepted
+  // check-in is stored, before the next event is handled. E4 uses it to
+  // update the trip state (RUNNING / DELAYED / COMPLETED) in the same order
+  // as the check-ins; its return value is added to the result as `after`.
+  function reportLocation(update, { onStored = null } = {}) {
+    return conductorQueue.submit({ kind: 'LOCATION', data: update, onStored });
   }
 
   // reportFeedback: conductor feedback (delay, breakdown, ...). Queued like
@@ -93,13 +97,15 @@ export function createConcurrencyEngine({
   }
 
   // handleConductorEvent: the single consumer of the conductor queue.
-  async function handleConductorEvent({ kind, data }) {
+  async function handleConductorEvent({ kind, data, onStored }) {
     if (kind === 'LOCATION') {
       if (await staleFilter.isStale(data.trip_id, data.seq_no)) return { accepted: false, reason: 'STALE' };
       const stored = await db.storeLocationUpdate(data);
       if (!stored.accepted) return stored;
       staleFilter.record(data.trip_id, data.seq_no);
-      return { accepted: true, update_id: stored.update_id, delay_min: delayMinutes(data.reported_at, stored.scheduled_at) };
+      const result = { accepted: true, update_id: stored.update_id, delay_min: delayMinutes(data.reported_at, stored.scheduled_at) };
+      if (onStored) result.after = await onStored(result);
+      return result;
     }
     // FEEDBACK: store it; DELAY / BREAKDOWN also open (or merge into) one
     // disruption event. A resend (duplicate) does not open a second event.
@@ -114,14 +120,24 @@ export function createConcurrencyEngine({
   // approveDisruption: operator approval (handbook 4.19). Moves the event
   // PENDING -> IN_PROGRESS and queues it for E1 in EDF order.
   // deadline = scheduled departure of the next affected trip (D12); E4
-  // supplies it. Returns at once with { ok, event_id, status, done } where
-  // `done` resolves with the final outcome (for the WebSocket push).
+  // supplies it, either as a time or as an async function(event) -> time
+  // (the event's trip is only known once it is approved).
+  // Returns at once with { ok, event_id, status, done } where `done`
+  // resolves with the final outcome (for the WebSocket push).
   async function approveDisruption(event_id, { deadline = Date.now() } = {}) {
     const moved = await db.updateDisruptionStatus(event_id, { from: ['PENDING'], to: 'IN_PROGRESS' });
     if (!moved.ok) return moved;
     const event = { event_id: moved.event_id, trip_id: moved.trip_id, type: moved.type, delay_min: moved.delay_min };
-    const done = disruptions.submit(event, deadline);
-    return { ok: true, event_id: moved.event_id, status: moved.status, done };
+    const when = typeof deadline === 'function' ? ((await deadline(event)) ?? Date.now()) : deadline;
+    const done = disruptions.submit(event, when);
+    return { ok: true, event_id: moved.event_id, status: moved.status, trip_id: moved.trip_id, type: moved.type, done };
+  }
+
+  // raiseDisruption: operator reports a DELAY or BREAKDOWN directly
+  // (handbook 4.12 (1) "operator disruption events"). Merged into an open
+  // event of the same trip and type, like conductor reports.
+  function raiseDisruption({ trip_id, type, delay_min = null }) {
+    return db.openDisruptionEvent({ trip_id, type, source: 'OPERATOR', delay_min });
   }
 
   // dismissDisruption: operator decides not to act (PENDING -> DISMISSED).
@@ -191,6 +207,49 @@ export function createConcurrencyEngine({
     }
   }
 
+  // updateTripState: trip status / delay change decided by E4's trip state
+  // manager, written by E2 while holding the trip's lock, so it cannot
+  // interleave with a reschedule commit of the same trip.
+  // args: { from: [allowed current statuses], status?, delay_min? }
+  async function updateTripState(trip_id, args) {
+    const lock = await acquireAll(resourceLocks, [`trip:${trip_id}`], { timeoutMs: resourceLockTimeoutMs });
+    if (!lock.granted) return { ok: false, error: 'LOCK_TIMEOUT' };
+    try {
+      return await db.updateTripState(trip_id, args);
+    } finally {
+      lock.release();
+    }
+  }
+
+  // editTrip: operator changes one trip's bus, driver, conductor, platform or
+  // times. Same path as a reschedule: lock what it touches, then
+  // commit_schedule checks every rule in one transaction.
+  // Returns E2's { status: COMMITTED | ROLLED_BACK, ... } or LOCK_REJECTED.
+  async function editTrip(change) {
+    const lock = await acquireAll(resourceLocks, resourceKeys([change]), { timeoutMs: resourceLockTimeoutMs });
+    if (!lock.granted) return { status: 'ROLLED_BACK', reason: 'LOCK_REJECTED', detail: lock.key };
+    try {
+      return await db.commitSchedule([change]);
+    } finally {
+      lock.release();
+    }
+  }
+
+  // createTrip: operator adds a trip. Its bus, driver and platform are locked
+  // while E2 checks for overlaps and inserts it.
+  async function createTrip(trip) {
+    const keys = [`bus:${trip.bus_id}`, `driver:${trip.driver_id}`];
+    if (trip.platform_id != null) keys.push(`platform:${trip.platform_id}`);
+    if (trip.conductor_id != null) keys.push(`conductor:${trip.conductor_id}`);
+    const lock = await acquireAll(resourceLocks, keys, { timeoutMs: resourceLockTimeoutMs });
+    if (!lock.granted) return { ok: false, error: 'LOCK_TIMEOUT' };
+    try {
+      return await db.createTrip(trip);
+    } finally {
+      lock.release();
+    }
+  }
+
   // lockResources: E1 -> E3 lock request for given keys (e.g. 'bus:4').
   // Returns { granted: true, release } or { granted: false, key }.
   function lockResources(keys, { timeoutMs = resourceLockTimeoutMs } = {}) {
@@ -209,6 +268,7 @@ export function createConcurrencyEngine({
 
   return {
     bookSeat, cancelBooking, reportLocation, reportFeedback,
-    approveDisruption, dismissDisruption, lockResources, stats,
+    approveDisruption, raiseDisruption, dismissDisruption, updateTripState, editTrip, createTrip,
+    lockResources, stats,
   };
 }
