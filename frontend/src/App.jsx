@@ -6,8 +6,8 @@
 import { useAuth } from './lib/auth.jsx';
 import Login from './screens/Login.jsx';
 import PassengerApp from './screens/passenger/PassengerApp.jsx';
-const ConductorApp = ({ onLogout }) => <p>Conductor screen being rebuilt. <button onClick={onLogout}>Log out</button></p>;
-const OperatorApp = ConductorApp;
+import ConductorApp from './screens/conductor/ConductorApp.jsx';
+const OperatorApp = ({ onLogout }) => <p>Operator screen being rebuilt. <button onClick={onLogout}>Log out</button></p>;
 
 const SCREENS = { PASSENGER: PassengerApp, CONDUCTOR: ConductorApp, OPERATOR: OperatorApp };
 

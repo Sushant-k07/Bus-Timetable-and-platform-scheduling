@@ -3,3 +3,9 @@
 .toast svg { flex: none; margin-top: 1px; color: var(--brand); }
 .toast-ok { border-left-color: var(--ok-bright); } .toast-ok svg { color: var(--ok); }
 .toast-error { border-left-color: var(--danger); } .toast-error svg { color: var(--danger); }
+/* phones: toasts sit under the top bar and only the 2 newest show, so they
+   never cover the big action buttons at the bottom of the screen */
+@media (max-width: 600px) {
+  .toasts { top: 68px; bottom: auto; right: var(--s3); left: var(--s3); width: auto; }
+  .toast:nth-last-child(n + 3) { display: none; }
+}
