@@ -16,3 +16,4 @@
   color: var(--brand); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; cursor: default;
 }
 .ptl-bar.is-conflict { background: var(--danger-soft); border: 2px solid var(--danger); color: var(--danger-ink); z-index: 1; }
+@media (max-width: 600px) { .ptl-grid { min-width: 0; } .ptl-axis, .ptl-row { grid-template-columns: 48px minmax(0, 1fr); } .ptl-tick { font-size: 10.5px; } }

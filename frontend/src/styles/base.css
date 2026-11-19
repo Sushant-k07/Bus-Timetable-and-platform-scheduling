@@ -58,3 +58,6 @@ input:disabled, select:disabled { background: var(--neutral-soft); color: var(--
   .split .sticky { position: sticky; top: 80px; }
 }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.nowrap { white-space: nowrap; }
+.show-sm { display: none; }
+@media (max-width: 720px) { .show-sm { display: inline; } }
