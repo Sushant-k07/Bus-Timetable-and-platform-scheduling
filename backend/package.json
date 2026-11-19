@@ -8,7 +8,12 @@
     "start": "node --env-file=../.env src/server.js",
     "dev": "node --watch --env-file=../.env src/server.js",
     "test": "node --env-file-if-exists=../.env --import ./test/use-test-db.js --test --test-concurrency=1 --test-global-setup=./test/global-setup.js \"test/**/*.test.js\"",
-    "db:reset": "node --env-file=../.env scripts/db-reset.js"
+    "db:reset": "node --env-file=../.env scripts/db-reset.js",
+    "demo:e1": "node --env-file=../.env --import ./test/use-test-db.js scripts/demo/demo-e1.js",
+    "demo:e2": "node --env-file=../.env --import ./test/use-test-db.js scripts/demo/demo-e2.js",
+    "demo:e3": "node --env-file=../.env --import ./test/use-test-db.js scripts/demo/demo-e3.js",
+    "demo:e4": "node --env-file=../.env --import ./test/use-test-db.js scripts/demo/demo-e4.js",
+    "demo": "npm run demo:e1 && npm run demo:e2 && npm run demo:e3 && npm run demo:e4"
   },
   "engines": {
     "node": ">=22"
