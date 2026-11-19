@@ -1,58 +1,62 @@
-// MyBookings.jsx: the passenger's own bookings (GET /api/bookings/mine),
-// with cancel (POST /api/bookings/{id}/cancel) and a link to track the trip.
+// MyBookings.jsx: the passenger's bookings as ticket cards
+// (GET /api/bookings/mine), with Track trip and Cancel (after a confirm
+// step, POST /api/bookings/{id}/cancel). Active tickets come first.
 
 import { useCallback, useEffect, useState } from 'react';
-import { get, post } from '../../lib/api.js';
-import { delayText, fmtDate, fmtTime } from '../../lib/format.js';
-import { Badge, Message, errorText } from '../../components/ui.jsx';
+import { get, post } from '../../api/client.js';
+import { errorText } from '../../lib/errors.js';
+import Button from '../../components/Button.jsx';
+import Card from '../../components/Card.jsx';
+import TicketCard from '../../components/TicketCard.jsx';
+import { useConfirm } from '../../components/Modal.jsx';
+import { useToast } from '../../components/Toast.jsx';
+import { EmptyState, Notice, Skeleton } from '../../components/Feedback.jsx';
+import { MapPin, XCircle } from '../../components/icons/index.jsx';
+import { fmtTime } from '../../lib/format.js';
+import './passenger.css';
 
-// MyBookings: list; onOpen(trip_id) opens the trip page.
+// MyBookings: onOpen({ trip_id, fare }) opens the live trip page.
 export default function MyBookings({ onOpen }) {
+  const confirm = useConfirm();
+  const notify = useToast();
   const [bookings, setBookings] = useState(null);
   const [error, setError] = useState(null);
 
   const load = useCallback(() => get('/api/bookings/mine').then(setBookings).catch(setError), []);
   useEffect(() => { load(); }, [load]);
 
-  // cancel: after a confirmation, cancels and reloads the list.
+  // cancel: confirm, cancel, reload.
   async function cancel(b) {
-    if (!window.confirm(`Cancel seat ${b.seat_no} on ${b.route_name}?`)) return;
-    setError(null);
+    const ok = await confirm({
+      title: 'Cancel this ticket?',
+      body: `Seat ${b.seat_no} on the ${fmtTime(b.sched_dep)} ${b.route_name} will be released for other passengers.`,
+      confirmLabel: 'Cancel ticket', cancelLabel: 'Keep ticket', danger: true,
+    });
+    if (!ok) return;
     try {
       await post(`/api/bookings/${b.booking_id}/cancel`);
+      notify('Ticket cancelled.', 'ok');
     } catch (err) {
       setError(err);
     }
     load();
   }
 
-  if (!bookings) return <Message kind="error">{errorText(error)}</Message>;
+  if (!bookings) return error ? <Notice kind="error">{errorText(error)}</Notice> : <Card><Skeleton rows={4} /></Card>;
+  const sorted = [...bookings].sort((a, b) => (a.status === 'CONFIRMED' ? 0 : 1) - (b.status === 'CONFIRMED' ? 0 : 1));
   return (
     <div className="stack">
-      <Message kind="error">{errorText(error)}</Message>
-      {bookings.length === 0 && <Message>No bookings yet. Search for a trip to book a seat.</Message>}
-      {bookings.length > 0 && (
-        <div className="card table-wrap">
-          <table>
-            <thead><tr><th>Date</th><th>Departs</th><th>Route</th><th>Seat</th><th>Fare</th><th>Booking</th><th>Trip</th><th /></tr></thead>
-            <tbody>
-              {bookings.map((b) => (
-                <tr key={b.booking_id}>
-                  <td>{fmtDate(b.sched_dep)}</td>
-                  <td>{fmtTime(b.sched_dep)}</td>
-                  <td>{b.route_name}</td>
-                  <td>{b.seat_no}</td>
-                  <td>₹{Number(b.fare).toFixed(0)}</td>
-                  <td><Badge status={b.status} /></td>
-                  <td><Badge status={b.trip_status} /> <span className="small muted">{delayText(b.delay_min)}</span></td>
-                  <td className="row">
-                    <button className="btn" onClick={() => onOpen(b.trip_id)}>Track</button>
-                    {b.status === 'CONFIRMED' && <button className="btn danger" onClick={() => cancel(b)}>Cancel</button>}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      <Notice kind="error">{errorText(error)}</Notice>
+      {sorted.length === 0 ? (
+        <Card><EmptyState>No tickets yet. Search for a trip to book your first seat.</EmptyState></Card>
+      ) : (
+        <div className="tickets">
+          {sorted.map((b) => (
+            <TicketCard key={b.booking_id} booking={b} trip={b}>
+              <Button icon={MapPin} onClick={() => onOpen({ trip_id: b.trip_id, fare: b.fare })}>Track bus</Button>
+              {b.status === 'CONFIRMED' && <Button variant="danger" icon={XCircle} onClick={() => cancel(b)}>Cancel</Button>}
+            </TicketCard>
+          ))}
         </div>
       )}
     </div>

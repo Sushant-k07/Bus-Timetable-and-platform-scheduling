@@ -45,3 +45,16 @@ export function fromLocalDateTime(value) {
 export function delayText(delayMin) {
   return delayMin > 0 ? `${delayMin} min late` : 'on time';
 }
+
+// duration: '45 min' or '1 h 05 min' between two date-times (for search results).
+export function duration(from, to) {
+  const min = Math.max(0, Math.round((new Date(to) - new Date(from)) / 60000));
+  if (min < 60) return `${min} min`;
+  return `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, '0')} min`;
+}
+
+// money: '₹35' (fares are whole rupees in the sample data; paise kept if present).
+export function money(value) {
+  const n = Number(value);
+  return Number.isInteger(n) ? `₹${n}` : `₹${n.toFixed(2)}`;
+}

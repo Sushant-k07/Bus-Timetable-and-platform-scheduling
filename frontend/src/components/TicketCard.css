@@ -1,0 +1,25 @@
+.ticket { position: relative; display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); min-width: 0; }
+.ticket-top { padding: var(--s5) var(--s5) var(--s4); display: flex; flex-direction: column; gap: var(--s2); }
+.ticket-kicker { font-size: 11.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--brand); }
+.ticket-route { font-size: 17px; }
+.ticket-times { display: flex; justify-content: space-between; gap: var(--s3); flex-wrap: wrap; font-size: 15px; }
+.ticket-times b { font-size: 18px; }
+.ticket-top .chip { align-self: flex-start; }
+
+/* tear line with half-circle notches cut into both edges */
+.ticket-tear { position: relative; height: 0; border-top: 2px dashed var(--line); margin: 0 var(--s4); }
+.ticket-tear::before, .ticket-tear::after { content: ''; position: absolute; top: -12px; width: 22px; height: 22px; border-radius: 50%; background: var(--bg); border: 1px solid var(--line); }
+.ticket-tear::before { left: calc(-1 * var(--s4) - 12px); clip-path: inset(0 0 0 50%); }
+.ticket-tear::after { right: calc(-1 * var(--s4) - 12px); clip-path: inset(0 50% 0 0); }
+
+.ticket-bottom { display: flex; justify-content: space-between; align-items: center; gap: var(--s4); padding: var(--s4) var(--s5) var(--s5); }
+.ticket-facts { display: grid; grid-template-columns: repeat(3, auto); gap: var(--s2) var(--s5); margin: 0; }
+.ticket-facts dt { font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; }
+.ticket-facts dd { margin: 0; font-size: 17px; font-weight: 650; }
+.ticket-wide { grid-column: 1 / -1; }
+.ticket-wide dd { font-size: 14px; font-weight: 500; }
+.ticket-qr { display: grid; grid-template-columns: repeat(9, 7px); grid-auto-rows: 7px; gap: 1px; padding: 6px; border: 1px solid var(--line); border-radius: 6px; flex: none; }
+.ticket-qr span.on { background: var(--ink); }
+.ticket-actions { display: flex; gap: var(--s2); padding: 0 var(--s5) var(--s5); flex-wrap: wrap; }
+.ticket-void .ticket-top, .ticket-void .ticket-bottom { opacity: .55; }
+@media (max-width: 420px) { .ticket-facts { grid-template-columns: repeat(2, auto); } .ticket-qr { grid-template-columns: repeat(9, 5px); grid-auto-rows: 5px; } }

@@ -1,0 +1,18 @@
+.ptl { display: flex; flex-direction: column; gap: var(--s3); }
+.ptl-warn { display: flex; align-items: center; gap: 6px; color: var(--danger-ink); font-size: 13.5px; font-weight: 600; }
+.ptl-scroll { overflow-x: auto; }
+.ptl-grid { min-width: 560px; display: flex; flex-direction: column; gap: var(--s2); }
+.ptl-axis, .ptl-row { display: grid; grid-template-columns: 56px minmax(0, 1fr); align-items: center; gap: var(--s2); }
+.ptl-axis .ptl-track { height: 20px; }
+.ptl-track { position: relative; list-style: none; margin: 0 var(--s4) 0 0; padding: 0; height: 34px; }
+.ptl-row .ptl-track { background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.ptl-tick { position: absolute; transform: translateX(-50%); font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+.ptl-gridline { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--line); }
+.ptl-label .platform { display: inline-block; min-width: 40px; padding: 2px 6px; border-radius: 6px; background: var(--navy); color: #FDE68A; font-family: var(--mono); font-weight: 700; font-size: 13px; text-align: center; }
+.ptl-bar {
+  position: absolute; top: 4px; bottom: 4px; min-width: 26px;
+  display: flex; align-items: center; justify-content: center; gap: 3px;
+  background: var(--brand-soft); border: 1px solid #93B4F8; border-radius: 6px;
+  color: var(--brand); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; cursor: default;
+}
+.ptl-bar.is-conflict { background: var(--danger-soft); border: 2px solid var(--danger); color: var(--danger-ink); z-index: 1; }

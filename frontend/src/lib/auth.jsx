@@ -3,7 +3,7 @@
 // it expires on the server after 8 hours, and a 401 logs you out here.
 
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import { post, setToken, setUnauthorizedHandler } from './api.js';
+import { post, setToken, setUnauthorizedHandler } from '../api/client.js';
 import { safeStorage } from './outbox.js';
 
 const storage = safeStorage();

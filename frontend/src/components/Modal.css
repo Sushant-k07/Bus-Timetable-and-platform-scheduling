@@ -1,0 +1,11 @@
+.overlay { position: fixed; inset: 0; z-index: 40; background: rgba(15, 23, 42, .38); display: flex; }
+.overlay-modal { align-items: center; justify-content: center; padding: var(--s4); }
+.overlay-drawer { justify-content: flex-end; }
+.panel { background: var(--card); display: flex; flex-direction: column; max-height: 100%; outline: none; }
+.panel-modal { width: min(440px, 100%); border-radius: var(--radius); box-shadow: var(--modal-shadow); max-height: calc(100vh - 32px); }
+.panel-modal.panel-wide { width: min(560px, 100%); }
+.panel-drawer { width: min(480px, 100%); height: 100%; border-left: 1px solid var(--line); }
+.panel-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); padding: var(--s4) var(--s4) var(--s4) var(--s5); border-bottom: 1px solid var(--line); }
+.panel-body { padding: var(--s5); overflow-y: auto; flex: 1 1 auto; }
+.panel-foot { display: flex; justify-content: flex-end; gap: var(--s2); padding: var(--s4) var(--s5); border-top: 1px solid var(--line); flex-wrap: wrap; }
+@media (max-width: 480px) { .panel-foot > * { flex: 1 1 0; } }

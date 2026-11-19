@@ -1,0 +1,5 @@
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: var(--s5); min-width: 0; }
+.card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s3); margin-bottom: var(--s4); flex-wrap: wrap; }
+.card-flush { padding: 0; overflow: hidden; }
+.card-flush > .card-head { padding: var(--s4) var(--s5) 0; }
+@media (max-width: 600px) { .card { padding: var(--s4); } .card-flush > .card-head { padding: var(--s4) var(--s4) 0; } }

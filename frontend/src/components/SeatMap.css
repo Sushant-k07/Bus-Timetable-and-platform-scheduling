@@ -1,0 +1,29 @@
+.seatmap { display: flex; flex-direction: column; align-items: center; gap: var(--s4); }
+.bus { width: 100%; max-width: 300px; border: 2px solid #CBD5E1; border-radius: 28px 28px 14px 14px; padding: var(--s3) var(--s4) var(--s4); background: var(--card); }
+.bus-front { display: flex; justify-content: space-between; align-items: center; padding: 0 2px var(--s3); margin-bottom: var(--s3); border-bottom: 1px dashed var(--line); color: var(--muted); }
+.bus-door { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; padding: 2px 8px; border: 1px solid var(--line); border-radius: 6px; }
+.bus-driver { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 8px; background: var(--neutral-soft); }
+.bus-rows { display: flex; flex-direction: column; gap: 6px; }
+.bus-row { display: flex; justify-content: space-between; gap: 6px; }
+.bus-side { display: flex; gap: 6px; }
+.bus-aisle { flex: 1 1 auto; min-width: 16px; }
+.bus-bench { justify-content: space-between; margin-top: 4px; }
+
+.seat {
+  display: inline-grid; place-items: center; width: 44px; height: 44px; flex: none;
+  border: 1.5px solid #94A3B8; border-radius: 9px 9px 6px 6px; background: var(--card); color: var(--ink);
+  font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer; padding: 0;
+}
+.bus-bench .seat { width: 38px; }
+.seat-available:hover:not(:disabled) { border-color: var(--brand); color: var(--brand); background: var(--brand-soft); }
+.seat-selected { background: var(--accent); border-color: #B45309; color: var(--accent-ink); }
+.seat-booked { background: #E2E8F0; border-color: #E2E8F0; color: #64748B; cursor: not-allowed; text-decoration: line-through; }
+.seat:disabled:not(.seat-booked) { cursor: default; }
+.seatmap-lg .seat { width: 48px; height: 48px; font-size: 14px; }
+.seatmap-lg .bus { max-width: 330px; }
+.seatmap-lg .bus-bench .seat { width: 42px; }
+
+.seat-legend { display: flex; gap: var(--s4); list-style: none; padding: 0; margin: 0; font-size: 13px; color: var(--muted); flex-wrap: wrap; justify-content: center; }
+.seat-legend li { display: flex; align-items: center; gap: 6px; }
+.seat-legend .seat { width: 18px; height: 18px; border-radius: 5px; cursor: default; }
+@media (max-width: 360px) { .seat { width: 40px; height: 40px; } .bus { padding: var(--s3); } }

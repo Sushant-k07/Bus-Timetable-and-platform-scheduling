@@ -1,0 +1,23 @@
+.routeline { list-style: none; margin: 0; padding: 0; }
+.rl-stop { position: relative; display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: var(--s3); align-items: start; min-height: 64px; }
+.rl-track { position: relative; align-self: stretch; display: flex; justify-content: center; }
+/* the line to the next stop */
+.rl-track::after { content: ''; position: absolute; top: 22px; bottom: -2px; left: 50%; width: 2px; transform: translateX(-50%); background: var(--line); }
+.rl-last .rl-track::after { display: none; }
+.rl-passed .rl-track::after { background: var(--brand); }
+.rl-dot { position: relative; z-index: 1; display: grid; place-items: center; width: 14px; height: 14px; margin-top: 4px; border-radius: 50%; border: 2px solid #94A3B8; background: var(--card); color: #fff; }
+.rl-passed .rl-dot { background: var(--brand); border-color: var(--brand); }
+.rl-current .rl-dot { width: 24px; height: 24px; margin-top: -1px; background: var(--brand); border-color: var(--brand); }
+.rl-next .rl-dot { border-color: var(--accent); box-shadow: 0 0 0 4px #FEF3C7; }
+.rl-bus-moving { position: absolute; z-index: 2; left: 50%; top: 40px; transform: translateX(-50%); display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--brand); color: #fff; box-shadow: 0 0 0 3px var(--card); }
+.rl-body { padding-bottom: var(--s4); }
+.rl-name { font-weight: 600; display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; }
+.rl-passed .rl-name { color: var(--muted); font-weight: 500; }
+.rl-tag { font-size: 11.5px; font-weight: 600; padding: 0 8px; border-radius: var(--pill); line-height: 20px; }
+.rl-tag-current { background: var(--brand-soft); color: var(--brand); }
+.rl-tag-next { background: #FEF3C7; color: #92400E; }
+.rl-tag-passed { color: var(--muted); padding: 0; }
+.rl-time { font-size: 13px; color: var(--muted); }
+.rl-struck { text-decoration: line-through; }
+.rl-expected { color: var(--warn); font-weight: 600; }
+.rl-actions { display: flex; gap: var(--s2); flex-wrap: wrap; justify-content: flex-end; }

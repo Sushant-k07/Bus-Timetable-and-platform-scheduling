@@ -1,0 +1,5 @@
+.livedot { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 550; color: var(--muted); white-space: nowrap; }
+.livedot-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warn-bright); }
+.is-live .livedot-dot { background: var(--ok-bright); box-shadow: 0 0 0 3px #DCFCE7; }
+.is-live { color: var(--ok); }
+.is-polling { color: var(--warn); }

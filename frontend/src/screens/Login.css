@@ -1,0 +1,11 @@
+.login { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s5); padding: var(--s6) var(--s4); }
+.login-brand { display: flex; align-items: center; gap: var(--s3); }
+.login-brand .brand-mark { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 11px; background: var(--brand); color: #fff; }
+.login-product { font-weight: 700; font-size: 18px; letter-spacing: -0.01em; }
+.login-card { width: min(420px, 100%); background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: var(--s6); display: flex; flex-direction: column; gap: var(--s4); }
+.login-card h1 { margin-bottom: var(--s1); }
+.login-switch { align-self: center; border: 0; background: none; color: var(--brand); font-weight: 550; cursor: pointer; padding: var(--s1) var(--s2); }
+.login-samples { border-top: 1px solid var(--line); padding-top: var(--s4); display: flex; flex-direction: column; gap: var(--s3); }
+.login-sample-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); }
+.login-sample-row .btn { padding: 0 var(--s2); }
+@media (max-width: 420px) { .login-card { padding: var(--s5); } }
