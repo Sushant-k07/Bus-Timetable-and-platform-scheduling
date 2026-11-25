@@ -9,3 +9,5 @@
 .login-sample-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); }
 .login-sample-row .btn { padding: 0 var(--s2); }
 @media (max-width: 420px) { .login-card { padding: var(--s5); } }
+.login-back { align-self: center; border: 0; background: none; color: var(--brand); font: inherit; font-weight: 600; cursor: pointer; padding: var(--s2); }
+.login { background: radial-gradient(700px 400px at 50% 0%, rgba(37, 99, 235, 0.2), transparent 70%), var(--bg); }

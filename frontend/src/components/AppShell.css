@@ -3,7 +3,7 @@
 .skip:focus { left: 8px; }
 .topbar { position: sticky; top: 0; z-index: 20; height: 60px; display: flex; align-items: center; justify-content: space-between; gap: var(--s3); padding: 0 var(--s5); background: var(--card); border-bottom: 1px solid var(--line); }
 .brand { display: flex; align-items: center; gap: var(--s2); min-width: 0; }
-.brand-mark { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; background: var(--brand); color: var(--brand-ink); flex: none; }
+.brand-mark { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; background: var(--brand); color: var(--brand-ink); flex: none; box-shadow: var(--glow); }
 .brand-name { font-family: var(--font-head); font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; }
 .role-label { margin-left: var(--s2); padding: 2px 10px; border-radius: var(--pill); background: var(--neutral-soft); border: 1px solid var(--line); color: var(--neutral); font-size: 12.5px; font-weight: 600; white-space: nowrap; }
 .topbar-right { display: flex; align-items: center; gap: var(--s3); min-width: 0; }

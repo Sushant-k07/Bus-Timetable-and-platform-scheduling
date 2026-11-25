@@ -1,50 +1,52 @@
 /* tokens.css: the design tokens. Every colour, space, radius and font in the
    app comes from here, so the look can be adjusted in one place.
-   Bento Box Grid style (decision D25), chosen with the UI UX Pro Max skill:
-   transit blue + cyan, orange for the strongest highlight, white rounded
-   tiles with a soft shadow on a light grey page. Light theme only. */
+   Dark "control centre" theme (decision D26): deep navy page, slightly
+   lighter tiles, light-blue brand, orange highlight, glows instead of
+   shadows. Every text/background pair is checked at 4.5:1 or better. */
 
 :root {
-  /* palette (UI UX Pro Max "transit" design system) */
-  --ink: #0F172A;
-  --muted: #475569;          /* 6.96:1 on the page background */
-  --line: #E4E7EC;
-  --line-strong: #CBD5E1;
-  --bg: #F5F5F7;             /* bento page background */
-  --card: #FFFFFF;
-  --brand: #2563EB;          /* transit blue, 5.17:1 with white text */
-  --brand-hover: #1D4ED8;
-  --brand-ink: #FFFFFF;
-  --brand-soft: #EFF6FF;
-  --brand-line: #BFDBFE;
-  --cyan: #0E7490;           /* secondary, text-safe on white */
-  --cyan-soft: #ECFEFF;
-  --accent: #EA580C;         /* orange: selected seat, next stop; always with dark text */
-  --accent-ink: #0F172A;     /* 5.02:1 on the accent */
-  --accent-strong: #C2410C;
-  --accent-soft: #FFF7ED;
-  --accent-line: #FED7AA;
-  --accent-text: #9A3412;
-  --navy: #0F1E3D;           /* departure-board header */
-  --board-accent: #FDE68A;   /* platform codes on the board */
-  --slate-400: #94A3B8;
+  /* palette */
+  --ink: #E6EDF7;            /* 14.7:1 on tiles */
+  --muted: #94A3B8;          /* 6.8:1 on tiles */
+  --line: #1E2A44;
+  --line-strong: #2E3D5E;
+  --bg: #070D1A;             /* page */
+  --bg-raise: #0B1426;
+  --card: #101A2E;           /* tiles */
+  --brand: #60A5FA;          /* light transit blue: text 6.8:1, buttons with dark text */
+  --brand-hover: #93C5FD;
+  --brand-ink: #0B1220;      /* text on brand-coloured surfaces */
+  --brand-soft: rgba(96, 165, 250, 0.12);
+  --brand-line: rgba(96, 165, 250, 0.35);
+  --cyan: #22D3EE;
+  --cyan-soft: rgba(34, 211, 238, 0.12);
+  --accent: #FB923C;         /* orange: selected seat, next stop; always with dark text */
+  --accent-ink: #0B1220;     /* 8.3:1 on the accent */
+  --accent-strong: #F97316;
+  --accent-soft: rgba(251, 146, 60, 0.12);
+  --accent-line: rgba(251, 146, 60, 0.4);
+  --accent-text: #FDBA74;
+  --navy: #0A1428;           /* departure-board header */
+  --board-accent: #FDE68A;
+  --slate-400: #64748B;
+  --white: #FFFFFF;
 
   /* status (always paired with an icon and text) */
-  --ok: #15803D;
-  --ok-bright: #16A34A;
-  --ok-soft: #F0FDF4;
-  --ok-line: #BBF7D0;
-  --warn: #B45309;
-  --warn-bright: #D97706;
-  --warn-soft: #FFFBEB;
-  --warn-line: #FDE68A;
-  --danger: #DC2626;
-  --danger-ink: #B91C1C;
-  --danger-soft: #FEF2F2;
-  --danger-line: #FECACA;
-  --neutral: #475569;
-  --neutral-soft: #F1F5F9;
-  --info-ink: #1E3A8A;
+  --ok: #4ADE80;
+  --ok-bright: #22C55E;
+  --ok-soft: rgba(74, 222, 128, 0.12);
+  --ok-line: rgba(74, 222, 128, 0.35);
+  --warn: #FBBF24;
+  --warn-bright: #F59E0B;
+  --warn-soft: rgba(251, 191, 36, 0.12);
+  --warn-line: rgba(251, 191, 36, 0.35);
+  --danger: #F87171;
+  --danger-ink: #FCA5A5;
+  --danger-soft: rgba(248, 113, 113, 0.12);
+  --danger-line: rgba(248, 113, 113, 0.4);
+  --neutral: #CBD5E1;
+  --neutral-soft: rgba(148, 163, 184, 0.12);
+  --info-ink: #BFDBFE;
 
   /* 8 px grid */
   --s1: 4px;
@@ -55,22 +57,23 @@
   --s6: 32px;
   --s7: 48px;
 
-  /* bento tiles */
-  --radius-lg: 24px;         /* tiles */
-  --radius: 16px;            /* inner cards, inputs groups */
-  --radius-sm: 10px;         /* buttons, inputs */
+  /* tiles */
+  --radius-lg: 24px;
+  --radius: 16px;
+  --radius-sm: 10px;
   --pill: 999px;
-  --tile-shadow: 0 4px 6px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.04);
-  --tile-shadow-hover: 0 10px 24px rgba(15, 23, 42, 0.08);
-  --modal-shadow: 0 24px 64px rgba(15, 23, 42, 0.22);
-  --overlay: rgba(15, 23, 42, 0.4);
-  --focus: 0 0 0 3px rgba(37, 99, 235, 0.35);
-  --skeleton-a: #ECEFF3;
-  --skeleton-b: #F7F8FA;
+  --tile-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 12px 32px rgba(0, 0, 0, 0.35);
+  --tile-shadow-hover: 0 0 0 1px var(--brand-line), 0 16px 40px rgba(37, 99, 235, 0.18);
+  --glow: 0 0 40px rgba(96, 165, 250, 0.25);
+  --modal-shadow: 0 24px 80px rgba(0, 0, 0, 0.6);
+  --overlay: rgba(2, 6, 16, 0.7);
+  --focus: 0 0 0 3px rgba(96, 165, 250, 0.5);
+  --skeleton-a: #15213A;
+  --skeleton-b: #1C2A47;
   --ease: cubic-bezier(0.2, 0, 0, 1);
 
   --font: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
   --font-head: 'Lexend', 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --mono: ui-monospace, SFMono-Regular, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace;
+  --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, 'Cascadia Mono', Consolas, monospace;
   --touch: 48px;
 }

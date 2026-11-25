@@ -16,10 +16,12 @@ const SAMPLES = [
 ];
 
 // Login: the form; on success the app switches to the role's screen.
-export default function Login() {
+// initialEmail pre-fills a sample account chosen on the home page; onBack
+// returns to the home page.
+export default function Login({ initialEmail = '', onBack }) {
   const { login, register } = useAuth();
   const [mode, setMode] = useState('login');
-  const [form, setForm] = useState({ name: '', email: '', password: '' });
+  const [form, setForm] = useState({ name: '', email: initialEmail, password: initialEmail ? 'password123' : '' });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
@@ -40,6 +42,7 @@ export default function Login() {
 
   return (
     <div className="login">
+      {onBack && <button type="button" className="login-back" onClick={onBack}>← Back to home</button>}
       <div className="login-brand">
         <span className="brand-mark"><Bus size={22} /></span>
         <div>
