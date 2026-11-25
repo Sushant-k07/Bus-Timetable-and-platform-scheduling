@@ -13,9 +13,9 @@ export default function KpiStrip({ data }) {
     { label: 'Open alerts', value: alerts, icon: Alert, tone: alerts ? 'warn' : 'ok', hint: `${data.pending_approvals.length} to approve` },
   ];
   return (
-    <ul className="kpis" aria-label="Today at a glance">
+    <ul className="kpis b-span-4" aria-label="Today at a glance">
       {items.map((k) => (
-        <li key={k.label} className={`kpi kpi-${k.tone}`}>
+        <li key={k.label} className={`kpi kpi-${k.tone} lift`}>
           <span className="kpi-icon"><k.icon size={18} /></span>
           <span className="kpi-label">{k.label}</span>
           <span className="kpi-value num">{k.value}</span>

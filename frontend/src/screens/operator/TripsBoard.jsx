@@ -12,7 +12,7 @@ import { XCircle } from '../../components/icons/index.jsx';
 const DONE = ['COMPLETED', 'CANCELLED'];
 
 // TripsBoard: trips = dashboard trips; onCancel(trip).
-export default function TripsBoard({ trips, onCancel }) {
+export default function TripsBoard({ trips, onCancel, className = '' }) {
   const columns = [
     { key: 'dep', label: 'Dep / arr', mono: true, render: (t) => <><div>{fmtTime(t.sched_dep)}</div><div className="board-sub">{fmtTime(t.sched_arr)}</div></> },
     { key: 'route', label: 'Route', render: (t) => <><div>{t.route_name}</div><div className="muted small num">Trip {t.trip_id}<span className="show-sm"> · {t.registration_no}</span></div></> },
@@ -25,7 +25,7 @@ export default function TripsBoard({ trips, onCancel }) {
     { key: 'act', label: <span className="sr-only">Actions</span>, align: 'right', render: (t) => !DONE.includes(t.status) && <Button variant="ghost" icon={XCircle} label={`Cancel trip ${t.trip_id}`} onClick={() => onCancel(t)} /> },
   ];
   return (
-    <Card flush title="Departures" subtitle={`${trips.length} trips`}>
+    <Card flush className={className} title="Departures" subtitle={`${trips.length} trips`}>
       <Table board stack className="ops-board" columns={columns} rows={trips} rowKey={(t) => t.trip_id} caption="Trips of the day"
         empty="No trips on this day. Sample trips run on 20 Nov 2026." />
     </Card>

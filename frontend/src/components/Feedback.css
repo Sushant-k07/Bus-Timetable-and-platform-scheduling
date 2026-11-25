@@ -4,15 +4,15 @@
 
 .notice { display: flex; align-items: flex-start; gap: var(--s2); padding: var(--s3) var(--s4); border-radius: var(--radius-sm); border: 1px solid; font-size: 14px; }
 .notice svg { flex: none; margin-top: 1px; }
-.notice-error { background: var(--danger-soft); border-color: #FECACA; color: var(--danger-ink); }
-.notice-ok { background: var(--ok-soft); border-color: #BBF7D0; color: var(--ok); }
-.notice-info { background: var(--brand-soft); border-color: #C7D7FE; color: #1E3A8A; }
+.notice-error { background: var(--danger-soft); border-color: var(--danger-line); color: var(--danger-ink); }
+.notice-ok { background: var(--ok-soft); border-color: var(--ok-line); color: var(--ok); }
+.notice-info { background: var(--brand-soft); border-color: var(--brand-line); color: var(--info-ink); }
 
 .skeleton { display: flex; flex-direction: column; gap: var(--s3); padding: var(--s2) 0; }
-.skeleton span { display: block; border-radius: 6px; background: linear-gradient(90deg, #EEF2F6 0%, #F6F8FA 50%, #EEF2F6 100%); background-size: 200% 100%; animation: shimmer 1.4s infinite linear; }
+.skeleton span { display: block; border-radius: 6px; background: linear-gradient(90deg, var(--skeleton-a) 0%, var(--skeleton-b) 50%, var(--skeleton-a) 100%); background-size: 200% 100%; animation: shimmer 1.4s infinite linear; }
 @keyframes shimmer { to { background-position: -200% 0; } }
 @media (prefers-reduced-motion: reduce) { .skeleton span { animation: none; } }
 
 .empty { display: flex; flex-direction: column; align-items: center; gap: var(--s2); padding: var(--s6) var(--s4); text-align: center; color: var(--muted); }
-.empty svg { color: #94A3B8; }
+.empty svg { color: var(--slate-400); }
 .empty p { max-width: 42ch; }

@@ -5,7 +5,7 @@
   font-variant-numeric: tabular-nums;
 }
 .chip-neutral { background: var(--neutral-soft); color: var(--neutral); border-color: var(--line); }
-.chip-ok { background: var(--ok-soft); color: var(--ok); border-color: #BBF7D0; }
-.chip-warn { background: var(--warn-soft); color: var(--warn); border-color: #FDE68A; }
-.chip-danger { background: var(--danger-soft); color: var(--danger-ink); border-color: #FECACA; }
-.chip-brand { background: var(--brand-soft); color: var(--brand); border-color: #C7D7FE; }
+.chip-ok { background: var(--ok-soft); color: var(--ok); border-color: var(--ok-line); }
+.chip-warn { background: var(--warn-soft); color: var(--warn); border-color: var(--warn-line); }
+.chip-danger { background: var(--danger-soft); color: var(--danger-ink); border-color: var(--danger-line); }
+.chip-brand { background: var(--brand-soft); color: var(--brand); border-color: var(--brand-line); }

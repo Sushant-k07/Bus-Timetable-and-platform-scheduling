@@ -1,4 +1,4 @@
-.ticket { position: relative; display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); min-width: 0; }
+.ticket { position: relative; display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--tile-shadow); min-width: 0; }
 .ticket-top { padding: var(--s5) var(--s5) var(--s4); display: flex; flex-direction: column; gap: var(--s2); }
 .ticket-kicker { font-size: 11.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--brand); }
 .ticket-route { font-size: 17px; }

@@ -12,11 +12,11 @@ import { Arrow, Check, Plus } from '../../components/icons/index.jsx';
 import { humanize } from '../../components/statusChip.js';
 
 // AlertsPanel: data = dashboard; onOpen(event), onAck(feedback), onRaise().
-export default function AlertsPanel({ data, onOpen, onAck, onRaise }) {
+export default function AlertsPanel({ data, onOpen, onAck, onRaise, className = '' }) {
   const working = data.disruptions.filter((e) => e.status === 'IN_PROGRESS');
   const nothing = data.pending_approvals.length + data.pending_feedback.length + working.length === 0;
   return (
-    <Card title="Alerts" subtitle="Approve rescheduling, or mark conductor feedback as read."
+    <Card className={className} title="Alerts" subtitle="Approve rescheduling, or mark conductor feedback as read."
       actions={<Button icon={Plus} onClick={onRaise}>Raise event</Button>}>
       {nothing && <EmptyState>All quiet. No alerts need you right now.</EmptyState>}
       <ul className="alerts">

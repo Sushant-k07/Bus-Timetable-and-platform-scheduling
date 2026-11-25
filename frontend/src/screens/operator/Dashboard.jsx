@@ -18,6 +18,7 @@ import AlertsPanel from './AlertsPanel.jsx';
 import TripsBoard from './TripsBoard.jsx';
 import AlertDrawer from './AlertDrawer.jsx';
 import RaiseEventModal from './RaiseEventModal.jsx';
+import { SeatsTile, StatusMixTile } from './InsightTiles.jsx';
 
 // liveToast: a short notice for events worth interrupting for.
 function liveToast(m) {
@@ -89,15 +90,17 @@ export default function Dashboard({ date, setDate }) {
       </div>
       <Notice kind="error">{errorText(error)}</Notice>
       {!data ? <Card><Skeleton rows={6} height={22} /></Card> : (
-        <>
+        <div className="bento">
           <KpiStrip data={data} />
-          <AlertsPanel data={data} onOpen={(event) => setOpen({ event })} onRaise={() => setRaising(true)}
+          <AlertsPanel className="b-span-2" data={data} onOpen={(event) => setOpen({ event })} onRaise={() => setRaising(true)}
             onAck={(f) => act(() => post(`/api/feedback/${f.feedback_id}/ack`))} />
-          <TripsBoard trips={data.trips} onCancel={cancelTrip} />
-          <Card title="Platform timeline" subtitle="Each bar is the 15 minutes a trip holds its platform before departure. Overlaps are outlined in red.">
+          <StatusMixTile className="b-span-1" data={data} />
+          <SeatsTile className="b-span-1" data={data} />
+          <TripsBoard className="b-span-4" trips={data.trips} onCancel={cancelTrip} />
+          <Card className="b-span-4" title="Platform timeline" subtitle="Each bar is the 15 minutes a trip holds its platform before departure. Overlaps are outlined in red.">
             <PlatformTimeline trips={data.trips} />
           </Card>
-        </>
+        </div>
       )}
       <AlertDrawer open={open} data={data} onClose={() => setOpen(null)} onApprove={approve}
         onReject={(e) => act(() => post(`/api/disruptions/${e.event_id}/dismiss`), 'Alert rejected').then(() => setOpen(null))}

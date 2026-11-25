@@ -10,7 +10,7 @@ import { Arrow, Bus, MapPin, Users } from '../../components/icons/index.jsx';
 export default function TripListItem({ trip, onOpen }) {
   return (
     <li>
-      <button type="button" className="c-tripitem" onClick={onOpen}
+      <button type="button" className="c-tripitem lift" onClick={onOpen}
         aria-label={`Trip ${trip.trip_id}, ${fmtTime(trip.sched_dep)} ${trip.route_name}, ${trip.status.toLowerCase()}`}>
         <span className="c-tripitem-time mono">{fmtTime(trip.sched_dep)}</span>
         <span className="c-tripitem-body">

@@ -11,9 +11,9 @@
 .table tr.clickable:focus-visible { outline: none; box-shadow: inset 3px 0 0 var(--brand); border-radius: 0; }
 
 /* departure board */
-.table-board th { background: var(--navy); color: #CBD5E1; border-bottom: 0; }
+.table-board th { background: var(--navy); color: var(--line-strong); border-bottom: 0; }
 .table-board td.mono { font-size: 15px; font-weight: 600; letter-spacing: .02em; }
-.table-board .platform { display: inline-block; min-width: 34px; padding: 1px 6px; border-radius: 6px; background: var(--navy); color: #FDE68A; font-family: var(--mono); font-weight: 700; text-align: center; font-size: 13px; }
+.table-board .platform { display: inline-block; min-width: 34px; padding: 1px 6px; border-radius: 6px; background: var(--navy); color: var(--board-accent); font-family: var(--mono); font-weight: 700; text-align: center; font-size: 13px; }
 
 @media (max-width: 720px) {
   .table th, .table td { padding: var(--s3); }

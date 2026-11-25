@@ -1,32 +1,50 @@
-/* tokens.css: the design tokens. Every colour, space and radius in the app
-   comes from here, so the look can be adjusted in one place. Light theme only. */
+/* tokens.css: the design tokens. Every colour, space, radius and font in the
+   app comes from here, so the look can be adjusted in one place.
+   Bento Box Grid style (decision D25), chosen with the UI UX Pro Max skill:
+   transit blue + cyan, orange for the strongest highlight, white rounded
+   tiles with a soft shadow on a light grey page. Light theme only. */
 
 :root {
-  /* palette */
+  /* palette (UI UX Pro Max "transit" design system) */
   --ink: #0F172A;
-  --muted: #64748B;
-  --line: #E2E8F0;
-  --bg: #F8FAFC;
+  --muted: #475569;          /* 6.96:1 on the page background */
+  --line: #E4E7EC;
+  --line-strong: #CBD5E1;
+  --bg: #F5F5F7;             /* bento page background */
   --card: #FFFFFF;
-  --brand: #1D4ED8;          /* transit blue */
+  --brand: #2563EB;          /* transit blue, 5.17:1 with white text */
+  --brand-hover: #1D4ED8;
   --brand-ink: #FFFFFF;
-  --brand-soft: #EFF4FF;
-  --accent: #F59E0B;         /* bus yellow: highlights and the selected seat only */
-  --accent-ink: #0F172A;
+  --brand-soft: #EFF6FF;
+  --brand-line: #BFDBFE;
+  --cyan: #0E7490;           /* secondary, text-safe on white */
+  --cyan-soft: #ECFEFF;
+  --accent: #EA580C;         /* orange: selected seat, next stop; always with dark text */
+  --accent-ink: #0F172A;     /* 5.02:1 on the accent */
+  --accent-strong: #C2410C;
+  --accent-soft: #FFF7ED;
+  --accent-line: #FED7AA;
+  --accent-text: #9A3412;
   --navy: #0F1E3D;           /* departure-board header */
+  --board-accent: #FDE68A;   /* platform codes on the board */
+  --slate-400: #94A3B8;
 
   /* status (always paired with an icon and text) */
-  --ok: #15803D;             /* text-safe green (AA on white); chip dot uses --ok-bright */
+  --ok: #15803D;
   --ok-bright: #16A34A;
   --ok-soft: #F0FDF4;
-  --warn: #B45309;           /* text-safe amber; --warn-bright for marks */
+  --ok-line: #BBF7D0;
+  --warn: #B45309;
   --warn-bright: #D97706;
   --warn-soft: #FFFBEB;
+  --warn-line: #FDE68A;
   --danger: #DC2626;
   --danger-ink: #B91C1C;
   --danger-soft: #FEF2F2;
+  --danger-line: #FECACA;
   --neutral: #475569;
   --neutral-soft: #F1F5F9;
+  --info-ink: #1E3A8A;
 
   /* 8 px grid */
   --s1: 4px;
@@ -37,13 +55,22 @@
   --s6: 32px;
   --s7: 48px;
 
-  --radius: 12px;
-  --radius-sm: 8px;
+  /* bento tiles */
+  --radius-lg: 24px;         /* tiles */
+  --radius: 16px;            /* inner cards, inputs groups */
+  --radius-sm: 10px;         /* buttons, inputs */
   --pill: 999px;
-  --modal-shadow: 0 16px 48px rgba(15, 23, 42, 0.18);
-  --focus: 0 0 0 3px rgba(29, 78, 216, 0.35);
+  --tile-shadow: 0 4px 6px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --tile-shadow-hover: 0 10px 24px rgba(15, 23, 42, 0.08);
+  --modal-shadow: 0 24px 64px rgba(15, 23, 42, 0.22);
+  --overlay: rgba(15, 23, 42, 0.4);
+  --focus: 0 0 0 3px rgba(37, 99, 235, 0.35);
+  --skeleton-a: #ECEFF3;
+  --skeleton-b: #F7F8FA;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
 
-  --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-head: 'Lexend', 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --mono: ui-monospace, SFMono-Regular, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace;
   --touch: 48px;
 }

@@ -1,8 +1,8 @@
 .dchain { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); list-style: none; margin: 0; padding: 0; }
 .dchain-item { display: flex; align-items: center; gap: var(--s2); }
-.dchain-arrow { color: #94A3B8; flex: none; }
+.dchain-arrow { color: var(--slate-400); flex: none; }
 .dchain-node { display: flex; flex-direction: column; gap: 2px; padding: var(--s2) var(--s3); border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--card); min-width: 92px; }
-.dchain-node.is-late { border-color: #FDE68A; background: var(--warn-soft); }
+.dchain-node.is-late { border-color: var(--warn-line); background: var(--warn-soft); }
 .dchain-trip { font-weight: 650; font-size: 14px; }
 .dchain-label { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .dchain-delta { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; font-weight: 600; color: var(--ink); }
