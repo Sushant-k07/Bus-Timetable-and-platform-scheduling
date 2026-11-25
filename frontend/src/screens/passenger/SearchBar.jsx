@@ -4,6 +4,7 @@
 // shows as "Fri, 20 Nov" and opens the browser's date picker.
 
 import { Bus, Calendar, Swap } from '../../components/icons/index.jsx';
+import { todayISO } from '../../lib/format.js';
 
 const dayLabel = (iso) => (iso
   ? new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', weekday: 'short', day: 'numeric', month: 'short' })
@@ -43,7 +44,7 @@ export default function SearchBar({ stops, q, setQ, onSubmit, loading }) {
         <label className="sbar-seg sbar-date" onClick={(e) => { const i = e.currentTarget.querySelector('input'); try { i.showPicker?.(); } catch { /* older browsers: native focus */ } }}>
           <Calendar size={30} className="sbar-icon" />
           <span className="sbar-text"><small>Departure Date</small><b>{dayLabel(q.date)}</b></span>
-          <input type="date" value={q.date} onChange={set('date')} required aria-label="Departure date" />
+          <input type="date" min={todayISO()} value={q.date} onChange={set('date')} required aria-label="Departure date" />
         </label>
         <button type="submit" className="sbar-go" disabled={loading}>{loading ? 'Searching…' : 'Search'}</button>
       </form>

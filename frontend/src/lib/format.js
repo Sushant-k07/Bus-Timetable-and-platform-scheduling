@@ -24,6 +24,22 @@ export function todayISO(now = new Date()) {
   return isoDateFmt.format(now);
 }
 
+// addDays: 'YYYY-MM-DD' + n days (calendar arithmetic in UTC, so no time
+// zone can shift the day).
+export function addDays(iso, n) {
+  const d = new Date(`${iso}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+
+// stripDays: the 7 days the passenger's date strip shows for a chosen day.
+// Past days are useless for booking, so the strip never starts before
+// today: normally 3 days before the chosen day, but at the earliest today.
+export function stripDays(date, today) {
+  const start = addDays(date, -3) < today ? today : addDays(date, -3);
+  return [0, 1, 2, 3, 4, 5, 6].map((n) => addDays(start, n));
+}
+
 // localDateTime: value for an <input type="datetime-local"> showing the
 // India time of `value` ('2026-11-20T08:00').
 export function localDateTime(value) {

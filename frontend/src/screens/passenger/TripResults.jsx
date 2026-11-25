@@ -52,7 +52,7 @@ export default function TripResults({ q, fromName, toName, results, loading, onD
 
       {loading && <div className="tcard"><Skeleton rows={4} height={20} /></div>}
       {!loading && count > 0 && shown.length === 0 && <div className="tcard"><EmptyState>No bus matches these filters. Switch a filter off to see more.</EmptyState></div>}
-      {!loading && count === 0 && <div className="tcard"><EmptyState>No buses between these stops on this day. Pick another day above. Sample trips run on 20 Nov 2026.</EmptyState></div>}
+      {!loading && count === 0 && <div className="tcard"><EmptyState>No buses between these stops on this day. Pick another day above.</EmptyState></div>}
       {!loading && shown.map((t) => <TripCard key={`${q.date}-${t.trip_id}`} trip={t} fromName={fromName} toName={toName} onOpen={onOpen} />)}
     </section>
   );

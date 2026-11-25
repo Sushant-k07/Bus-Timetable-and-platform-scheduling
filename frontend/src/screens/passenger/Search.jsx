@@ -57,7 +57,7 @@ export default function Search({ onOpen, saved, onSaved }) {
       {shownQ ? (
         <TripResults q={shownQ} fromName={name(shownQ.from)} toName={name(shownQ.to)} results={results} loading={loading} onDate={pickDay} onOpen={onOpen} />
       ) : (
-        <Card><EmptyState>Choose where you are travelling from and to. Sample trips run on 20 Nov 2026.</EmptyState></Card>
+        <Card><EmptyState>Choose where you are travelling from and to, and the day you travel.</EmptyState></Card>
       )}
     </div>
   );

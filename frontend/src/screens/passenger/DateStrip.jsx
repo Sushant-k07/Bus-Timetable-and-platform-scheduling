@@ -1,18 +1,13 @@
 // DateStrip.jsx: a week of days around the chosen date, each with how full
 // that day is for this journey (one GET /api/routes per day): Available,
-// Few seats, Full or No buses. Picking a day searches it; the calendar
-// button opens the date picker for any other day.
+// Few seats, Full or No buses. Only today and later days are shown (past
+// buses can't be booked). Picking a day searches it; the calendar button
+// opens the date picker for any other day from today on.
 
 import { useEffect, useRef, useState } from 'react';
 import { get } from '../../api/client.js';
 import { Calendar } from '../../components/icons/index.jsx';
-
-// addDays: 'YYYY-MM-DD' + n days (calendar arithmetic in UTC, no time zone shift).
-export function addDays(iso, n) {
-  const d = new Date(`${iso}T00:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + n);
-  return d.toISOString().slice(0, 10);
-}
+import { stripDays, todayISO } from '../../lib/format.js';
 const label = (iso, opts) => new Intl.DateTimeFormat('en-IN', { timeZone: 'UTC', ...opts }).format(new Date(`${iso}T00:00:00Z`));
 
 // dayStatus: availability words for one day's search result.
@@ -27,7 +22,8 @@ export function dayStatus(trips) {
 
 // DateStrip: from / to = stop ids; date = chosen day; onPick(isoDate).
 export default function DateStrip({ from, to, date, onPick }) {
-  const days = [-3, -2, -1, 0, 1, 2, 3].map((n) => addDays(date, n));
+  const today = todayISO();
+  const days = stripDays(date, today);
   const [found, setFound] = useState({});
   const picker = useRef(null);
 
@@ -57,7 +53,7 @@ export default function DateStrip({ from, to, date, onPick }) {
       </div>
       <label className="dstrip-cal" title="Pick another date">
         <Calendar size={22} /><span className="sr-only">Pick another date</span>
-        <input ref={picker} type="date" value={date} onChange={(e) => e.target.value && onPick(e.target.value)}
+        <input ref={picker} type="date" min={today} value={date} onChange={(e) => e.target.value && onPick(e.target.value)}
           onClick={(e) => { try { e.currentTarget.showPicker?.(); } catch { /* native focus */ } }} />
       </label>
     </div>

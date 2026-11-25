@@ -5,7 +5,7 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createOutbox, nextSeq, safeStorage } from './outbox.js';
-import { fmtTime, fromLocalDateTime, localDateTime, todayISO, delayText } from './format.js';
+import { addDays, fmtTime, fromLocalDateTime, localDateTime, stripDays, todayISO, delayText } from './format.js';
 
 // memoryStorage: a Map pretending to be localStorage.
 function memoryStorage() {
@@ -101,5 +101,21 @@ describe('time formatting (India time)', () => {
     assert.equal(todayISO(new Date('2026-11-19T20:00:00Z')), '2026-11-20'); // already the 20th in India
     assert.equal(delayText(0), 'on time');
     assert.equal(delayText(6), '6 min late');
+  });
+});
+
+describe('passenger date strip', () => {
+  test('addDays crosses month ends', () => {
+    assert.equal(addDays('2026-11-30', 1), '2026-12-01');
+    assert.equal(addDays('2026-12-01', -1), '2026-11-30');
+  });
+  test('never shows a day before today', () => {
+    const days = stripDays('2026-11-26', '2026-11-26');
+    assert.deepEqual(days, ['2026-11-26', '2026-11-27', '2026-11-28', '2026-11-29', '2026-11-30', '2026-12-01', '2026-12-02']);
+    assert.equal(stripDays('2026-11-27', '2026-11-26')[0], '2026-11-26'); // tomorrow chosen: still starts today
+  });
+  test('a day far ahead is shown in the middle of the week', () => {
+    assert.deepEqual(stripDays('2026-12-10', '2026-11-26').slice(2, 5), ['2026-12-09', '2026-12-10', '2026-12-11']);
+    assert.equal(stripDays('2026-12-10', '2026-11-26')[0], '2026-12-07');
   });
 });
