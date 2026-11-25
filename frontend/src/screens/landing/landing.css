@@ -92,15 +92,9 @@
 .sec-title { margin: 14px 0 40px; font-family: var(--font-head); font-weight: 700; font-size: clamp(34px, 5vw, 64px); line-height: 1.02; letter-spacing: -0.04em; color: var(--white); max-width: 900px; }
 .reveal { opacity: 0; transform: translateY(26px); transition: opacity .7s var(--ease), transform .7s var(--ease); }
 .reveal.is-in { opacity: 1; transform: none; }
-.split-sec { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 56px; align-items: center; }
-.steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 18px; counter-reset: step; }
-.steps li { position: relative; padding-left: 58px; font-size: 19px; color: #B8C4D6; counter-increment: step; }
-.steps li::before { content: counter(step, decimal-leading-zero); position: absolute; left: 0; top: -2px; font-family: var(--mono); font-weight: 700; color: var(--brand); border: 1px solid var(--brand-line); border-radius: 10px; padding: 2px 8px; font-size: 14px; }
-.steps b { color: var(--white); }
 
 /* responsive */
 @media (max-width: 1100px) {
-  .split-sec { grid-template-columns: minmax(0, 1fr); }
   .depot { position: relative !important; right: auto; bottom: auto; width: 100%; margin-top: 24px; }
   .hero { min-height: 0; }
 }

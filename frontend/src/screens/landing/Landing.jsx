@@ -1,15 +1,12 @@
 // Landing.jsx: the public home page shown before login (decision D26).
 // Dark, big-type hero with the animated depot, then: a live departure board
-// (real API), the breakdown story as a live log, the four engines, numbers,
-// and one card per role to log in.
+// (real API) and one card per role to log in.
 // onLogin(email?) opens the login form, optionally pre-filled.
 
 import { useEffect, useRef } from 'react';
 import { Bus, Arrow } from '../../components/icons/index.jsx';
 import DepotArt from './DepotArt.jsx';
 import LiveBoard from './LiveBoard.jsx';
-import BreakdownFeed from './BreakdownFeed.jsx';
-import { EngineCards, StatsStrip } from './Engines.jsx';
 import { reducedMotion, useReveal } from './hooks.js';
 import './landing.css';
 import './landing-parts.css';
@@ -54,7 +51,7 @@ export default function Landing({ onLogin }) {
       <div className="lp-spot" aria-hidden="true" />
       <header className="lp-nav">
         <a className="lp-logo" href="#top"><span className="lp-mark"><Bus size={20} /></span><span>Bus<b>Timetable</b></span></a>
-        <nav aria-label="Sections"><a href="#live">Live board</a><a href="#how">How it works</a><a href="#engines">Engines</a></nav>
+        <nav aria-label="Sections"><a href="#live">Live board</a><a href="#roles">Log in by role</a></nav>
         <button type="button" className="pill pill-white" onClick={() => onLogin()}>Log in</button>
       </header>
 
@@ -68,7 +65,7 @@ export default function Landing({ onLogin }) {
         </p>
         <div className="hero-cta">
           <a className="pill pill-white" href="#live">Find a bus <Arrow size={18} /></a>
-          <a className="pill pill-ghost" href="#how">See it work ↓</a>
+          <a className="pill pill-ghost" href="#roles">Pick your role ↓</a>
         </div>
         <DepotArt />
         <p className="ticker mono"><span>Runs on</span> React · Node.js · PostgreSQL · WebSocket · 4 engines · 177 tests</p>
@@ -80,28 +77,8 @@ export default function Landing({ onLogin }) {
         <div className="reveal"><LiveBoard onBook={() => onLogin('anil@example.com')} /></div>
       </section>
 
-      <section className="lp-sec split-sec" id="how">
-        <div>
-          <p className="eyebrow reveal">02 · How it works</p>
-          <h2 className="sec-title reveal">From breakdown to new bus in one click.</h2>
-          <ol className="steps">
-            <li className="reveal"><b>Report.</b> The conductor taps "Bus breakdown" on the phone.</li>
-            <li className="reveal"><b>Approve.</b> The control room sees a red alert and approves.</li>
-            <li className="reveal"><b>Repair.</b> The engines pick a bus, lock it, save it, and tell every passenger.</li>
-          </ol>
-        </div>
-        <div className="reveal"><BreakdownFeed /></div>
-      </section>
-
-      <section className="lp-sec" id="engines">
-        <p className="eyebrow reveal">03 · Under the hood</p>
-        <h2 className="sec-title reveal">Four engines, one owner each.</h2>
-        <EngineCards />
-        <StatsStrip />
-      </section>
-
       <section className="lp-sec" id="roles">
-        <p className="eyebrow reveal">04 · Get in</p>
+        <p className="eyebrow reveal">02 · Get in</p>
         <h2 className="sec-title reveal">Pick your role.</h2>
         <div className="roles">
           {ROLES.map(([role, text, email]) => (
