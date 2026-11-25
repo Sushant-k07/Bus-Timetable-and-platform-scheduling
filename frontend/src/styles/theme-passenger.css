@@ -1,55 +1,71 @@
-/* theme-passenger.css: claret and blue for the passenger screens only
-   (decision D28). Overrides the design tokens inside .theme-passenger, so
-   every component on those screens follows; conductor and operator keep
-   the default theme. Every text pair checked: lowest 7.35:1. */
+/* theme-passenger.css: beige and claret for the passenger screens only
+   (decision D28). Beige dominates (page, tiles, top bar, board headers);
+   claret is kept for the few key actions: Search, Book seat, the selected
+   seat, the next stop and links. Overrides the design tokens inside
+   .theme-passenger; conductor and operator keep the default theme.
+   Every text pair checked: lowest 4.9:1 (status colours on tiles). */
 
 .theme-passenger {
-  --bg: #17060E;             /* deep claret-black page */
-  --bg-raise: #1F0913;
-  --card: #2A0F1C;           /* claret tiles */
-  --line: #47192D;
-  --line-strong: #64283F;
-  --ink: #F7EEF2;            /* 15.6:1 on tiles */
-  --muted: #D1B3C1;          /* 9.2:1 on tiles */
-  --brand: #95BFE5;          /* sky blue: links, active tabs, buttons */
-  --brand-hover: #B7D4EE;
-  --brand-ink: #2A0A17;      /* dark claret text on sky blue, 9.4:1 */
-  --brand-soft: rgba(149, 191, 229, 0.14);
-  --brand-line: rgba(149, 191, 229, 0.42);
-  --accent: #9B2C4C;         /* claret: selected seat, next stop */
-  --accent-ink: #FFFFFF;     /* 7.35:1 on the accent */
-  --accent-strong: #7A263A;
-  --accent-soft: rgba(155, 44, 76, 0.22);
-  --accent-line: rgba(196, 64, 104, 0.55);
-  --accent-text: #F2A9C0;
-  --navy: #3A0F22;           /* board headers become deep claret */
-  --board-accent: #95BFE5;
-  --neutral: #E8D5DD;
-  --neutral-soft: rgba(232, 213, 221, 0.1);
-  --skeleton-a: #3A1526;
-  --skeleton-b: #4A1C31;
-  --tile-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 12px 32px rgba(0, 0, 0, 0.4);
-  --glow: 0 0 40px rgba(149, 191, 229, 0.28);
-  --focus: 0 0 0 3px rgba(149, 191, 229, 0.55);
-  background:
-    radial-gradient(900px 420px at 85% -10%, rgba(122, 38, 58, 0.55), transparent 70%),
-    radial-gradient(700px 380px at 0% 30%, rgba(149, 191, 229, 0.08), transparent 70%),
-    var(--bg);
+  color-scheme: light;
+  --bg: #F4ECDF;             /* beige page */
+  --bg-raise: #EFE5D5;
+  --card: #FFFCF7;           /* warm off-white tiles */
+  --line: #E6DACA;
+  --line-strong: #CDBBA4;
+  --ink: #2B1E16;            /* dark brown, 15.8:1 on tiles */
+  --muted: #6B5A4C;          /* 6.4:1 on tiles */
+  --brand: #7A263A;          /* claret: links and main buttons only */
+  --brand-hover: #5E1C2C;
+  --brand-ink: #FFFFFF;      /* 9.7:1 on claret */
+  --brand-soft: rgba(122, 38, 58, 0.07);
+  --brand-line: rgba(122, 38, 58, 0.28);
+  --accent: #7A263A;         /* selected seat, next stop */
+  --accent-ink: #FFFFFF;
+  --accent-strong: #5E1C2C;
+  --accent-soft: rgba(122, 38, 58, 0.09);
+  --accent-line: rgba(122, 38, 58, 0.3);
+  --accent-text: #7A263A;
+  --navy: #EADFCC;           /* board headers become darker beige */
+  --board-accent: #7A263A;
+  --neutral: #5B4B3F;
+  --neutral-soft: #EFE6D8;
+  --slate-400: #A8957F;
+  --info-ink: #5B4B3F;
+  --white: #FFFFFF;
+  --ok: #15803D; --ok-bright: #16A34A; --ok-soft: #F0FDF4; --ok-line: #BBF7D0;
+  --warn: #B45309; --warn-bright: #D97706; --warn-soft: #FFFBEB; --warn-line: #FDE68A;
+  --danger: #DC2626; --danger-ink: #B91C1C; --danger-soft: #FEF2F2; --danger-line: #FECACA;
+  --skeleton-a: #EFE5D6;
+  --skeleton-b: #F7F0E6;
+  --tile-shadow: 0 1px 2px rgba(60, 40, 20, 0.05), 0 6px 18px rgba(60, 40, 20, 0.06);
+  --tile-shadow-hover: 0 10px 26px rgba(60, 40, 20, 0.1);
+  --glow: none;
+  --focus: 0 0 0 3px rgba(122, 38, 58, 0.25);
+  background: var(--bg);
   color: var(--ink);
 }
 
-/* claret top bar with a sky-blue badge */
-.theme-passenger .topbar { background: linear-gradient(90deg, #5C1430, #7A263A 55%, #5C1430); border-bottom-color: rgba(149, 191, 229, 0.35); }
-.theme-passenger .topbar .brand-name, .theme-passenger .topbar .user-name { color: #FFFFFF; }
-.theme-passenger .topbar .role-label { background: rgba(149, 191, 229, 0.18); border-color: rgba(149, 191, 229, 0.5); color: #DCEBF8; }
-.theme-passenger .topbar .btn-ghost { color: #F3DCE5; }
-.theme-passenger .footer { background: #1F0913; }
+/* beige top bar; the small claret mark is the only colour in it */
+.theme-passenger .topbar { background: #FAF4EA; border-bottom-color: var(--line); }
+.theme-passenger .brand-mark { background: var(--brand); color: #FFFFFF; box-shadow: none; }
+.theme-passenger .role-label { background: var(--neutral-soft); border-color: var(--line); color: var(--neutral); }
+.theme-passenger .footer { background: #FAF4EA; }
+.theme-passenger .tabs { background: #EFE5D5; }
+.theme-passenger .tab.is-active { background: var(--card); color: var(--ink); }
 
-/* booking bar: claret SEARCH button and icons on the white bar */
-.theme-passenger .sbar { --b-blue: #7A263A; --b-blue-2: #5C1430; }
-.theme-passenger .sbar-icon { color: #7A263A; }
-.theme-passenger .sbar-title { background: linear-gradient(90deg, #95BFE5, #F2A9C0); -webkit-background-clip: text; background-clip: text; color: transparent; }
+/* booking bar: warm white on beige, claret only on SEARCH */
+.theme-passenger .sbar { --b-blue: #7A263A; --b-blue-2: #6A2032; --b-line: #E6DACA; background: #FFFCF7; box-shadow: 0 10px 30px rgba(60, 40, 20, 0.1); }
+.theme-passenger .sbar-seg:hover { background: #FAF4EA; }
+.theme-passenger .sbar-icon { color: #8A7766; }
+.theme-passenger .sbar-title { color: var(--ink); }
+.theme-passenger .sbar-title::after { content: ''; display: block; width: 64px; height: 3px; margin: 12px auto 0; border-radius: 3px; background: var(--brand); }
+.theme-passenger .sbar-sub { color: var(--muted); }
 
-/* seat map: claret selected seat, sky-blue hover */
-.theme-passenger .seat-selected { box-shadow: 0 0 0 3px rgba(149, 191, 229, 0.55); }
-.theme-passenger .ticket-kicker { color: var(--accent-text); }
+/* seats and tickets */
+.theme-passenger .bus { background: #FFFCF7; }
+.theme-passenger .seat-available { background: #FFFCF7; }
+.theme-passenger .seat-available:hover:not(:disabled) { background: var(--brand-soft); }
+.theme-passenger .seat-booked { background: #E9DFD0; border-color: #E9DFD0; color: #8A7766; }
+.theme-passenger .ticket-kicker { color: var(--muted); }
+.theme-passenger input, .theme-passenger select, .theme-passenger textarea { background: #FFFFFF; }
+.theme-passenger .sbar select { background: transparent; }
