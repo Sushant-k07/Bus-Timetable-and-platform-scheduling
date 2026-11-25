@@ -12,6 +12,7 @@
 
 export { pool, checkConnection, closePool } from './pool.js';
 export { resetDatabase } from './migrate.js';
+export { moveSampleToToday, SEED_DAY } from './sample-dates.js';
 export { bookSeat, cancelBooking } from './bookings.js';
 export { commitSchedule, getSnapshot, PLATFORM_OCCUPY_MIN } from './schedule.js';
 export {

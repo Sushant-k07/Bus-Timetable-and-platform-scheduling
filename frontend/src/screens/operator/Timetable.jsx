@@ -54,7 +54,7 @@ export default function Timetable({ date, setDate }) {
       <Card flush>
         <Table board stack className="tt-board" columns={columns} rows={trips ?? []} loading={!trips && !error} rowKey={(t) => t.trip_id}
           onRowClick={setEditing} selectedKey={editing?.trip_id} caption="Timetable, click a trip to edit"
-          empty="No trips on this day. Sample trips run on 20 Nov 2026." />
+          empty="No trips on this day. Sample trips run every day for a week from the last database reset." />
       </Card>
       {lists && (
         <TripEditor key={editing === 'new' ? 'new' : editing?.trip_id ?? 'none'} trip={editing} date={date} lists={lists}

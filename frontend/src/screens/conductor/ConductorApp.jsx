@@ -87,7 +87,7 @@ export default function ConductorApp({ user, onLogout }) {
           </div>
           <Notice kind="error">{errorText(error)}</Notice>
           {!trips && !error && <Card><Skeleton rows={3} height={40} /></Card>}
-          {trips?.length === 0 && <Card><EmptyState>No trips assigned to you on this day. Sample trips run on 20 Nov 2026.</EmptyState></Card>}
+          {trips?.length === 0 && <Card><EmptyState>No trips assigned to you on this day. Sample trips run every day for a week from the last database reset.</EmptyState></Card>}
           <ul className="c-triplist">
             {trips?.map((t) => <TripListItem key={t.trip_id} trip={t} onOpen={() => setOpenId(t.trip_id)} />)}
           </ul>

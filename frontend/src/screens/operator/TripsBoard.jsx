@@ -27,7 +27,7 @@ export default function TripsBoard({ trips, onCancel, className = '' }) {
   return (
     <Card flush className={className} title="Departures" subtitle={`${trips.length} trips`}>
       <Table board stack className="ops-board" columns={columns} rows={trips} rowKey={(t) => t.trip_id} caption="Trips of the day"
-        empty="No trips on this day. Sample trips run on 20 Nov 2026." />
+        empty="No trips on this day. Sample trips run every day for a week from the last database reset." />
     </Card>
   );
 }

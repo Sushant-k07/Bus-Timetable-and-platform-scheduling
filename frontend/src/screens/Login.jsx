@@ -84,7 +84,7 @@ export default function Login({ initialEmail = '', onBack }) {
         <button type="button" className="auth-go auth-sample" disabled={busy} onClick={() => go(() => login(sample.email, 'password123'))}>
           <sample.icon size={20} />{`Continue as ${sample.label}`}
         </button>
-        <p className="auth-foot">Sample {sample.label.toLowerCase()}: {sample.name} ({sample.email}), password <b>password123</b>. Sample trips run on <b>20 Nov 2026</b>.</p>
+        <p className="auth-foot">Sample {sample.label.toLowerCase()}: {sample.name} ({sample.email}), password <b>password123</b>.</p>
       </div>
     </div>
   );

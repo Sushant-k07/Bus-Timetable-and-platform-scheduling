@@ -4,16 +4,15 @@
 
 import { useEffect, useState } from 'react';
 import { get } from '../../api/client.js';
-import { duration, fmtTime, money } from '../../lib/format.js';
+import { duration, fmtTime, money, todayISO } from '../../lib/format.js';
 import { errorText } from '../../lib/errors.js';
 import Chip from '../../components/Chip.jsx';
 
-const SAMPLE_DAY = '2026-11-20';
 
 // LiveBoard: onBook() is called when someone wants to book (goes to login).
 export default function LiveBoard({ onBook }) {
   const [stops, setStops] = useState([]);
-  const [q, setQ] = useState({ from: '1', to: '5', date: SAMPLE_DAY });
+  const [q, setQ] = useState({ from: '1', to: '5', date: todayISO() });
   const [rows, setRows] = useState(null);
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -51,7 +50,7 @@ export default function LiveBoard({ onBook }) {
           <span role="columnheader">Departs</span><span role="columnheader">Route</span><span role="columnheader" className="lb-hide">Arrives</span>
           <span role="columnheader">Status</span><span role="columnheader">Seats</span><span role="columnheader" className="lb-hide">Fare</span>
         </div>
-        {rows?.length === 0 && <p className="lb-empty">No buses between these stops on that day. Sample trips run on 20 Nov 2026.</p>}
+        {rows?.length === 0 && <p className="lb-empty">No buses between these stops on that day. Sample trips run every day for a week from the last database reset.</p>}
         {rows?.map((t, i) => (
           <button type="button" key={`${q.date}-${t.trip_id}`} className="lb-row lb-trip" role="row" style={{ animationDelay: `${i * 90}ms` }}
             onClick={onBook} aria-label={`Book the ${fmtTime(t.dep)} ${t.route_name}`}>

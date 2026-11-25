@@ -90,7 +90,7 @@ export default function Landing({ onLogin }) {
         </div>
       </section>
 
-      <footer className="lp-foot"><span>Constraint Based Bus Timetable Scheduling · Team 03 · KLE Technological University</span><span className="mono">Sample trips run on 20 Nov 2026</span></footer>
+      <footer className="lp-foot"><span>Constraint Based Bus Timetable Scheduling · Team 03 · KLE Technological University</span><span className="mono">Sample trips run daily</span></footer>
     </div>
   );
 }
