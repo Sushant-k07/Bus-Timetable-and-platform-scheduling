@@ -9,6 +9,7 @@ import { Search as SearchIcon, Ticket } from '../../components/icons/index.jsx';
 import Search from './Search.jsx';
 import TripPage from './TripPage.jsx';
 import MyBookings from './MyBookings.jsx';
+import '../../styles/theme-passenger.css';
 
 // PassengerApp: remembers the open tab, the open trip and the last search
 // (so Back returns to the same results).
@@ -18,7 +19,7 @@ export default function PassengerApp({ user, onLogout }) {
   const [lastSearch, setLastSearch] = useState(null);
 
   return (
-    <AppShell roleLabel="Passenger" userName={user.name} onLogout={onLogout}>
+    <AppShell roleLabel="Passenger" userName={user.name} onLogout={onLogout} theme="passenger">
       {open ? (
         <TripPage tripId={open.trip_id} fare={open.fare} onBack={() => setOpen(null)} />
       ) : (

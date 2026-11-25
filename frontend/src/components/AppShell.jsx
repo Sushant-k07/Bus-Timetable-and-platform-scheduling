@@ -8,9 +8,10 @@ import './AppShell.css';
 
 // AppShell: `nav` = [[key, label, Icon]] with `navValue` / `onNav`; omit for
 // a single-column screen. `narrow` limits width (the conductor's phone view).
-export default function AppShell({ roleLabel, userName, onLogout, nav, navValue, onNav, narrow, children }) {
+// `theme` adds a colour theme class (e.g. 'passenger' -> claret and blue, D28).
+export default function AppShell({ roleLabel, userName, onLogout, nav, navValue, onNav, narrow, theme, children }) {
   return (
-    <div className="shell">
+    <div className={`shell ${theme ? `theme-${theme}` : ''}`}>
       <a className="skip" href="#main">Skip to content</a>
       <header className="topbar">
         <div className="brand">

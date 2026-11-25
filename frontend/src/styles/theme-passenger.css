@@ -1,0 +1,55 @@
+/* theme-passenger.css: claret and blue for the passenger screens only
+   (decision D28). Overrides the design tokens inside .theme-passenger, so
+   every component on those screens follows; conductor and operator keep
+   the default theme. Every text pair checked: lowest 7.35:1. */
+
+.theme-passenger {
+  --bg: #17060E;             /* deep claret-black page */
+  --bg-raise: #1F0913;
+  --card: #2A0F1C;           /* claret tiles */
+  --line: #47192D;
+  --line-strong: #64283F;
+  --ink: #F7EEF2;            /* 15.6:1 on tiles */
+  --muted: #D1B3C1;          /* 9.2:1 on tiles */
+  --brand: #95BFE5;          /* sky blue: links, active tabs, buttons */
+  --brand-hover: #B7D4EE;
+  --brand-ink: #2A0A17;      /* dark claret text on sky blue, 9.4:1 */
+  --brand-soft: rgba(149, 191, 229, 0.14);
+  --brand-line: rgba(149, 191, 229, 0.42);
+  --accent: #9B2C4C;         /* claret: selected seat, next stop */
+  --accent-ink: #FFFFFF;     /* 7.35:1 on the accent */
+  --accent-strong: #7A263A;
+  --accent-soft: rgba(155, 44, 76, 0.22);
+  --accent-line: rgba(196, 64, 104, 0.55);
+  --accent-text: #F2A9C0;
+  --navy: #3A0F22;           /* board headers become deep claret */
+  --board-accent: #95BFE5;
+  --neutral: #E8D5DD;
+  --neutral-soft: rgba(232, 213, 221, 0.1);
+  --skeleton-a: #3A1526;
+  --skeleton-b: #4A1C31;
+  --tile-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 12px 32px rgba(0, 0, 0, 0.4);
+  --glow: 0 0 40px rgba(149, 191, 229, 0.28);
+  --focus: 0 0 0 3px rgba(149, 191, 229, 0.55);
+  background:
+    radial-gradient(900px 420px at 85% -10%, rgba(122, 38, 58, 0.55), transparent 70%),
+    radial-gradient(700px 380px at 0% 30%, rgba(149, 191, 229, 0.08), transparent 70%),
+    var(--bg);
+  color: var(--ink);
+}
+
+/* claret top bar with a sky-blue badge */
+.theme-passenger .topbar { background: linear-gradient(90deg, #5C1430, #7A263A 55%, #5C1430); border-bottom-color: rgba(149, 191, 229, 0.35); }
+.theme-passenger .topbar .brand-name, .theme-passenger .topbar .user-name { color: #FFFFFF; }
+.theme-passenger .topbar .role-label { background: rgba(149, 191, 229, 0.18); border-color: rgba(149, 191, 229, 0.5); color: #DCEBF8; }
+.theme-passenger .topbar .btn-ghost { color: #F3DCE5; }
+.theme-passenger .footer { background: #1F0913; }
+
+/* booking bar: claret SEARCH button and icons on the white bar */
+.theme-passenger .sbar { --b-blue: #7A263A; --b-blue-2: #5C1430; }
+.theme-passenger .sbar-icon { color: #7A263A; }
+.theme-passenger .sbar-title { background: linear-gradient(90deg, #95BFE5, #F2A9C0); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+/* seat map: claret selected seat, sky-blue hover */
+.theme-passenger .seat-selected { box-shadow: 0 0 0 3px rgba(149, 191, 229, 0.55); }
+.theme-passenger .ticket-kicker { color: var(--accent-text); }
