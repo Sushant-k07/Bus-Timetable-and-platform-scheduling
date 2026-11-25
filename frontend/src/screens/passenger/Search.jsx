@@ -1,40 +1,40 @@
 // Search.jsx: find trips from one stop to a later stop on a date
-// (GET /api/routes?from&to&date), shown as a departure board. A full trip
-// points to the next bus with seats (FR-08), or says there is none.
+// (GET /api/routes?from&to&date). The booking bar sits on top; results show
+// as a ticket-style list with a week date strip, quick filters and one card
+// per bus (TripResults). A full bus points to the next one with seats (FR-08).
 
 import { useEffect, useState } from 'react';
 import { get } from '../../api/client.js';
-import { duration, fmtTime, money, todayISO } from '../../lib/format.js';
+import { todayISO } from '../../lib/format.js';
 import { errorText } from '../../lib/errors.js';
-import Button from '../../components/Button.jsx';
 import Card from '../../components/Card.jsx';
-import Chip from '../../components/Chip.jsx';
-import Table from '../../components/Table.jsx';
 import { EmptyState, Notice } from '../../components/Feedback.jsx';
-import { Arrow } from '../../components/icons/index.jsx';
 import SearchBar from './SearchBar.jsx';
+import TripResults from './TripResults.jsx';
 import './passenger.css';
+import './results.css';
 
 // Search: onOpen({ trip_id, fare }) opens a trip; saved / onSaved keep the
 // last search when the passenger comes back from a trip page.
 export default function Search({ onOpen, saved, onSaved }) {
   const [stops, setStops] = useState([]);
   const [q, setQ] = useState(saved?.q ?? { from: '', to: '', date: todayISO() });
+  const [shownQ, setShownQ] = useState(saved?.q ?? null); // the search the results belong to
   const [results, setResults] = useState(saved?.results ?? null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
   useEffect(() => { get('/api/stops').then(setStops).catch(setError); }, []);
 
-  // search: asks the API; keeps the result for the Back button.
-  async function search(e) {
-    e.preventDefault();
+  // run: asks the API for one journey + day; keeps it for the Back button.
+  async function run(next) {
     setError(null);
     setLoading(true);
+    setShownQ(next);
     try {
-      const r = await get(`/api/routes?from=${q.from}&to=${q.to}&date=${q.date}`);
+      const r = await get(`/api/routes?from=${next.from}&to=${next.to}&date=${next.date}`);
       setResults(r);
-      onSaved({ q, results: r });
+      onSaved({ q: next, results: r });
     } catch (err) {
       setError(err);
     } finally {
@@ -42,54 +42,23 @@ export default function Search({ onOpen, saved, onSaved }) {
     }
   }
 
-  const columns = [
-    { key: 'dep', label: 'Departs', mono: true, render: (t) => fmtTime(t.dep), width: 96 },
-    {
-      key: 'route', label: 'Route', render: (t) => (
-        <div>
-          <div className="strong">{t.route_name}</div>
-          <div className="muted small num">arrives {fmtTime(t.arr)} · {duration(t.dep, t.arr)}</div>
-        </div>
-      ),
-    },
-    { key: 'status', label: 'Status', render: (t) => <Chip status={t.status} delay={t.delay_min} /> },
-    { key: 'seats', label: 'Seats left', align: 'right', render: (t) => <SeatsCell trip={t} onOpen={onOpen} /> },
-    { key: 'fare', label: 'Fare', align: 'right', hideSm: true, render: (t) => <span className="strong num">{money(t.fare)}</span> },
-    {
-      key: 'go', label: <span className="sr-only">Choose</span>, align: 'right', render: (t) => (
-        <Button variant="primary" icon={Arrow} label={`Choose seats on the ${fmtTime(t.dep)} ${t.route_name}`}
-          disabled={t.available_seats === 0} onClick={() => onOpen({ trip_id: t.trip_id, fare: t.fare })} />
-      ),
-    },
-  ];
+  // pickDay: a day chosen in the date strip searches that day.
+  function pickDay(date) {
+    const next = { ...shownQ, date };
+    setQ({ ...q, date });
+    run(next);
+  }
 
-  const from = stops.find((s) => String(s.stop_id) === q.from)?.name;
-  const to = stops.find((s) => String(s.stop_id) === q.to)?.name;
+  const name = (id) => stops.find((s) => String(s.stop_id) === String(id))?.name ?? '';
   return (
     <div className="stack">
-      <SearchBar stops={stops} q={q} setQ={setQ} onSubmit={search} loading={loading} />
+      <SearchBar stops={stops} q={q} setQ={setQ} onSubmit={(e) => { e.preventDefault(); run(q); }} loading={loading} />
       <Notice kind="error">{errorText(error)}</Notice>
-      {results === null && !loading ? (
-        <Card><EmptyState>Choose where you are travelling from and to. Sample trips run on 20 Nov 2026.</EmptyState></Card>
+      {shownQ ? (
+        <TripResults q={shownQ} fromName={name(shownQ.from)} toName={name(shownQ.to)} results={results} loading={loading} onDate={pickDay} onOpen={onOpen} />
       ) : (
-        <Card flush title={from && to && results ? `${from} to ${to}` : 'Departures'} subtitle={results ? `${results.length} departures` : undefined}>
-          <Table board stack className="search-board" columns={columns} rows={results ?? []} rowKey={(t) => t.trip_id} loading={loading} caption="Departures"
-            empty="No buses between these stops on that day. Try another date." />
-        </Card>
+        <Card><EmptyState>Choose where you are travelling from and to. Sample trips run on 20 Nov 2026.</EmptyState></Card>
       )}
     </div>
-  );
-}
-
-// SeatsCell: seats left, or "Full" with a link to the next bus with seats.
-function SeatsCell({ trip, onOpen }) {
-  if (trip.available_seats > 0) return <span className="num strong">{trip.available_seats}<span className="muted"> / {trip.capacity}</span></span>;
-  return (
-    <span className="full-cell">
-      <span className="strong">Full</span>
-      {trip.next_available
-        ? <button type="button" className="link-btn num" onClick={() => onOpen({ trip_id: trip.next_available.trip_id, fare: trip.fare })}>Next with seats {fmtTime(trip.next_available.dep)}</button>
-        : <span className="muted small">No later bus with seats today</span>}
-    </span>
   );
 }

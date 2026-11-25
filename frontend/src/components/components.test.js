@@ -4,7 +4,7 @@
 
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { freeCount, seatLayout, seatView } from './seatState.js';
+import { freeCount, seatGroups, seatLayout, seatView } from './seatState.js';
 import { chipFor, humanize } from './statusChip.js';
 import { laterCheck, nextCheckIn, routeProgress } from './routeProgress.js';
 import { hourTicks, platformWindows } from './platformWindows.js';
@@ -111,5 +111,16 @@ describe('formatting', () => {
     assert.equal(duration('2026-11-20T02:30:00Z', '2026-11-20T03:35:00Z'), '1 h 05 min');
     assert.equal(money('35.00'), '₹35');
     assert.equal(money(42.5), '₹42.50');
+  });
+});
+
+describe('seat groups for search results', () => {
+  test('40 seats: 20 window + 20 aisle; booked seats are not free', () => {
+    const g = seatGroups(seats(40, [1, 2, 4]));
+    assert.deepEqual(g.map((x) => [x.key, x.free, x.total]), [['window', 18, 20], ['aisle', 19, 20]]);
+  });
+  test('50 seats: the back bench of 6 is its own group', () => {
+    const g = seatGroups(seats(50));
+    assert.deepEqual(g.map((x) => [x.key, x.total]), [['window', 22], ['aisle', 22], ['bench', 6]]);
   });
 });

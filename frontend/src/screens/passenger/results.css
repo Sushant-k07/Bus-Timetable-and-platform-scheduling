@@ -1,0 +1,73 @@
+/* results.css: passenger search results, laid out like a train-ticket
+   results page (header, week strip, quick filters, note, trip cards with
+   seat boxes). Uses the theme tokens, so it follows the passenger theme. */
+
+.results { display: flex; flex-direction: column; gap: var(--s4); }
+.results-title { margin: var(--s4) 0 0; font-family: var(--font-head); font-size: clamp(24px, 3vw, 34px); font-weight: 600; letter-spacing: -0.02em; color: var(--ink); }
+.results-sub { margin: -8px 0 0; color: var(--muted); font-size: 17px; }
+
+/* week strip + filters panel */
+.results-panel { background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--tile-shadow); overflow: hidden; }
+.dstrip { display: grid; grid-template-columns: 48px minmax(0, 1fr) 64px; align-items: stretch; border-bottom: 1px solid var(--line); }
+.dstrip-month { display: grid; place-items: center; writing-mode: vertical-rl; transform: rotate(180deg); border-right: 1px solid var(--line); color: var(--muted); font-size: 15px; }
+.dstrip-days { display: grid; grid-template-columns: repeat(7, minmax(84px, 1fr)); overflow-x: auto; scrollbar-width: none; }
+.dstrip-day { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 6px; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--ink); font: inherit; cursor: pointer; white-space: nowrap; transition: background-color .2s; }
+.dstrip-day:hover { background: var(--brand-soft); }
+.dstrip-day.is-on { border-bottom-color: var(--brand); background: var(--brand-soft); }
+.dstrip-name { font-size: 17px; }
+.dstrip-day.is-on .dstrip-name { font-weight: 700; }
+.dstrip-st { display: inline-flex; align-items: center; gap: 5px; font-size: 14px; }
+.dstrip-st::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.st-ok { color: var(--ok); } .st-few { color: var(--warn); } .st-full { color: var(--danger-ink); } .st-none, .st-wait { color: var(--muted); }
+.dstrip-cal { position: relative; display: grid; place-items: center; border-left: 1px solid var(--line); color: var(--ink); cursor: pointer; }
+.dstrip-cal:hover { background: var(--brand-soft); }
+.dstrip-cal input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; min-height: 0; padding: 0; border: 0; }
+.qfilters { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); flex-wrap: wrap; padding: 16px 24px; }
+.qfilters-label { font-weight: 700; font-size: 18px; }
+.qfilters-list { display: flex; gap: var(--s5); flex-wrap: wrap; }
+.toggle { display: inline-flex; align-items: center; gap: 10px; min-height: 40px; border: 0; background: none; color: var(--ink); font: inherit; font-size: 17px; cursor: pointer; }
+.toggle-track { position: relative; width: 38px; height: 22px; border-radius: 999px; background: var(--line-strong); transition: background-color .2s; }
+.toggle-knob { position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); transition: transform .2s var(--ease); }
+.toggle.is-on .toggle-track { background: var(--brand); }
+.toggle.is-on .toggle-knob { transform: translateX(16px); }
+
+/* free cancellation note */
+.fc-banner { display: flex; align-items: center; gap: 14px; padding: 18px 22px; border-radius: 14px; background: var(--accent-soft); border: 1px solid var(--accent-line); color: var(--accent-text); }
+.fc-banner div { display: flex; flex-direction: column; gap: 2px; color: var(--ink); }
+.fc-banner b { font-size: 19px; color: var(--accent-text); }
+
+/* trip cards */
+.tcard { display: flex; flex-direction: column; gap: 10px; padding: 20px 22px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); box-shadow: var(--tile-shadow); animation: card-in .4s var(--ease) both; }
+.tcard-top { display: flex; justify-content: space-between; align-items: center; gap: var(--s3); }
+.tcard-name { margin: 0; font-family: var(--font); font-size: 18px; font-weight: 500; color: var(--ink); }
+.tcard-name .num { font-weight: 700; margin-right: 6px; }
+.tcard-times { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; color: var(--muted); }
+.tcard-times b { font-size: 18px; color: var(--ink); margin-right: 4px; }
+.tcard-line { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 14px; }
+.tcard-line i { display: block; width: 28px; height: 2px; background: var(--line-strong); border-radius: 2px; }
+.tcard-line em { font-style: normal; }
+.tcard-sched { margin-left: auto; border: 0; background: none; padding: 4px 0; color: var(--ink); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.tcard-boxes { display: flex; gap: 14px; overflow-x: auto; padding: 4px 2px 6px; }
+.sbox-wrap { display: flex; flex-direction: column; gap: 6px; flex: none; }
+.sbox-when { font-size: 13px; color: var(--muted); padding-left: 4px; min-height: 18px; }
+.sbox { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 172px; padding: 12px 14px; border-radius: 10px; border: 1px solid; font: inherit; text-align: left; cursor: pointer; transition: transform .2s var(--ease), box-shadow .2s; }
+.sbox-head { display: flex; justify-content: space-between; width: 100%; font-size: 15px; color: var(--ink); }
+.sbox-title { font-size: 18px; font-weight: 600; }
+.sbox-sub { font-size: 14px; }
+.sbox-ok { background: var(--ok-soft); border-color: var(--ok-line); color: var(--ok); }
+.sbox-ok:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(21, 128, 61, 0.15); }
+.sbox-no { background: var(--danger-soft); border-color: var(--danger-line); color: var(--danger-ink); cursor: not-allowed; }
+.sbox-wait { width: 172px; height: 96px; margin-top: 24px; border: 1px solid var(--line); border-radius: 10px; background: var(--skeleton-a); }
+.tcard-next { margin: 0; color: var(--muted); }
+@keyframes card-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+@media (max-width: 640px) {
+  .dstrip { grid-template-columns: 34px minmax(0, 1fr) 52px; }
+  .dstrip-days { grid-template-columns: repeat(7, 84px); }
+  .qfilters { padding: 14px 16px; }
+  .qfilters-list { gap: var(--s3); }
+  .tcard { padding: 16px; }
+  .tcard-sched { margin-left: 0; }
+  .sbox, .sbox-wait { width: 150px; }
+}
+@media (prefers-reduced-motion: reduce) { .tcard { animation: none; } .toggle-knob, .sbox { transition: none; } }

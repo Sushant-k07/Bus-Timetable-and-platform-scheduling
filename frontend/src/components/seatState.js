@@ -29,3 +29,22 @@ export function seatView(seat, picked) {
 export function freeCount(seats) {
   return seats.filter((s) => s.status !== 'BOOKED').length;
 }
+
+// seatGroups: free / total seats per kind, for the search-result boxes.
+// In each 2 + aisle + 2 row the outer seats are Window and the inner ones
+// Aisle; the full-width back row is the Back bench. Kinds with no seats
+// on this bus are left out. Returns [{ key, label, free, total }].
+export function seatGroups(seats) {
+  const groups = { window: { key: 'window', label: 'Window', free: 0, total: 0 }, aisle: { key: 'aisle', label: 'Aisle', free: 0, total: 0 }, bench: { key: 'bench', label: 'Back bench', free: 0, total: 0 } };
+  const add = (kind, seat) => { groups[kind].total += 1; if (seat.status !== 'BOOKED') groups[kind].free += 1; };
+  for (const row of seatLayout(seats)) {
+    if (row.bench) { row.bench.forEach((s) => add('bench', s)); continue; }
+    const [l1, l2] = row.left;
+    const [r1, r2] = row.right;
+    if (l1) add('window', l1);
+    if (l2) add('aisle', l2);
+    if (r1) add(r2 ? 'aisle' : 'window', r1);
+    if (r2) add('window', r2);
+  }
+  return Object.values(groups).filter((g) => g.total > 0);
+}
