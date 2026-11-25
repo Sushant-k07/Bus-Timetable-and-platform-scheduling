@@ -1,0 +1,72 @@
+/* depot.css: details, depth layers and motion for the hero depot scene.
+   Base tones (ground, steel, tower, platform, cube, bus) live in landing.css. */
+
+/* 3D tilt of the whole scene and per-layer parallax from the cursor */
+.depot svg { transform: perspective(1400px) rotateX(calc(var(--my, 0) * -7deg)) rotateY(calc(var(--mx, 0) * 9deg)); transition: transform .5s var(--ease); }
+.dl { transition: transform .45s var(--ease); }
+.dl-0 { transform: translate(calc(var(--mx, 0) * 14px), calc(var(--my, 0) * 8px)); }
+.dl-1 { transform: translate(calc(var(--mx, 0) * -6px), calc(var(--my, 0) * -4px)); }
+.dl-2 { transform: translate(calc(var(--mx, 0) * -12px), calc(var(--my, 0) * -7px)); }
+.dl-3 { transform: translate(calc(var(--mx, 0) * -16px), calc(var(--my, 0) * -9px)); }
+.dl-4 { transform: translate(calc(var(--mx, 0) * -21px), calc(var(--my, 0) * -12px)); }
+.dl-5 { transform: translate(calc(var(--mx, 0) * -28px), calc(var(--my, 0) * -16px)); }
+
+/* extra tones */
+.tone-roof .f-top { fill: #CBD5E1; } .tone-roof .f-left { fill: #64748B; } .tone-roof .f-right { fill: #94A3B8; }
+.tone-trunk .f-top { fill: #8B5E3C; } .tone-trunk .f-left { fill: #5B3A22; } .tone-trunk .f-right { fill: #6F472A; }
+.tone-pole .f-top { fill: #94A3B8; } .tone-pole .f-left { fill: #475569; } .tone-pole .f-right { fill: #64748B; }
+.tone-glass .f-top { fill: rgba(147, 197, 253, 0.55); } .tone-glass .f-left { fill: rgba(96, 165, 250, 0.35); } .tone-glass .f-right { fill: rgba(96, 165, 250, 0.45); }
+.tone-signal .f-top { fill: #1F2937; } .tone-signal .f-left { fill: #0B1220; } .tone-signal .f-right { fill: #111827; }
+.tone-coat-a .f-top { fill: #FDBA74; } .tone-coat-a .f-left { fill: #C2410C; } .tone-coat-a .f-right { fill: #EA580C; }
+.tone-coat-b .f-top { fill: #A7F3D0; } .tone-coat-b .f-left { fill: #047857; } .tone-coat-b .f-right { fill: #059669; }
+.tone-coat-c .f-top { fill: #F9A8D4; } .tone-coat-c .f-left { fill: #9D174D; } .tone-coat-c .f-right { fill: #BE185D; }
+.tone-bus-red .f-top { fill: #FCA5A5; } .tone-bus-red .f-left { fill: #B91C1C; } .tone-bus-red .f-right { fill: #DC2626; }
+.tone-glass polygon, .tone-signal polygon { stroke: rgba(147, 197, 253, 0.2); }
+
+/* bus details (drawn in face units, so strokes do not scale) */
+.bus-glass { fill: #0B1730; stroke: rgba(191, 219, 254, 0.55); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.bus-stripe { fill: rgba(255, 255, 255, 0.85); }
+.bus-door { fill: rgba(11, 23, 48, 0.75); stroke: rgba(191, 219, 254, 0.4); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.bus-wheel { fill: #05070D; stroke: #1F2937; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.bus-hub { fill: #94A3B8; }
+.bus-sign { fill: #FBBF24; }
+.bus-light { fill: #FEF3C7; filter: drop-shadow(0 0 4px #FDE68A) drop-shadow(0 0 10px rgba(253, 230, 138, 0.8)); }
+.bus-tail { fill: #F87171; filter: drop-shadow(0 0 5px #EF4444); }
+
+/* tower */
+.win-on { fill: #FDE68A; opacity: 0.9; }
+.win-off { fill: #0B1730; }
+.tower-sign { fill: #050A15; stroke: #22D3EE; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.tower-live { font-family: var(--mono); font-size: 0.42px; font-weight: 700; fill: #22D3EE; text-anchor: middle; letter-spacing: 0.04px; }
+.antenna { stroke: #94A3B8; stroke-width: 2; }
+.beacon { fill: #F87171; animation: blink 1.4s steps(1) infinite; filter: drop-shadow(0 0 6px #EF4444); }
+
+/* scenery */
+.zebra { fill: rgba(226, 232, 240, 0.85); }
+.tree-leaf { fill: #1F7A5A; stroke: rgba(167, 243, 208, 0.35); stroke-width: 1; }
+.tree-shine { fill: #34D399; opacity: 0.35; }
+.lamp-pool { fill: rgba(253, 230, 138, 0.14); }
+.lamp-head { fill: #FEF3C7; }
+.lamp-glow { fill: rgba(253, 230, 138, 0.35); filter: blur(6px); animation: glow 3.2s ease-in-out infinite; }
+.person-head { fill: #F1C27D; }
+.person { animation: sway 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: bottom; }
+.tl { fill: #1F2937; }
+.tl-r { animation: tl-red 6s steps(1) infinite; } .tl-a { animation: tl-amber 6s steps(1) infinite; } .tl-g { animation: tl-green 6s steps(1) infinite; }
+.data-line { fill: none; stroke: #22D3EE; stroke-width: 2; stroke-dasharray: 3 14; stroke-linecap: round; opacity: 0.75; animation: flow 1.6s linear infinite; filter: drop-shadow(0 0 4px #22D3EE); }
+.cloud ellipse { fill: rgba(148, 163, 184, 0.12); }
+.cloud { animation: drift 22s ease-in-out infinite alternate; }
+
+@keyframes glow { 0%, 100% { opacity: 0.6; } 50% { opacity: 1; } }
+@keyframes sway { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.5px); } }
+@keyframes flow { to { stroke-dashoffset: -34; } }
+@keyframes drift { from { transform: translateX(-30px); } to { transform: translateX(40px); } }
+@keyframes tl-red { 0% { fill: #EF4444; filter: drop-shadow(0 0 5px #EF4444); } 40% { fill: #3F1D1D; filter: none; } }
+@keyframes tl-amber { 0% { fill: #3D2E0F; } 40% { fill: #F59E0B; filter: drop-shadow(0 0 5px #F59E0B); } 55% { fill: #3D2E0F; filter: none; } }
+@keyframes tl-green { 0% { fill: #10301E; } 55% { fill: #22C55E; filter: drop-shadow(0 0 5px #22C55E); } }
+@keyframes blink { 50% { opacity: 0.2; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .depot svg, .dl { transform: none !important; transition: none; }
+  .lamp-glow, .person, .tl-r, .tl-a, .tl-g, .data-line, .cloud, .beacon { animation: none; }
+  .tl-g { fill: #22C55E; }
+}

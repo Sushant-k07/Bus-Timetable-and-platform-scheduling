@@ -4,13 +4,13 @@
 // log, the four engines, numbers, and one card per role to log in.
 // onLogin(email?) opens the login form, optionally pre-filled.
 
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { Bus, Arrow } from '../../components/icons/index.jsx';
 import DepotArt from './DepotArt.jsx';
 import LiveBoard from './LiveBoard.jsx';
 import BreakdownFeed from './BreakdownFeed.jsx';
 import { EngineCards, StatsStrip } from './Engines.jsx';
-import { useReveal } from './hooks.js';
+import { reducedMotion, useReveal } from './hooks.js';
 import './landing.css';
 import './landing-parts.css';
 
@@ -26,12 +26,38 @@ const ROLES = [
   ['Control room', 'Live dashboard, approve rescheduling, manage the timetable.', 'operator@bus.local'],
 ];
 
+// useCursor: follows the mouse over the whole page. Sets --cx / --cy (pixels,
+// for the spotlight) and --mx / --my (-0.5 .. 0.5 from the centre, for the
+// depot tilt and parallax) on the page root, once per animation frame.
+function useCursor(root) {
+  useEffect(() => {
+    const el = root.current;
+    if (!el || reducedMotion()) return undefined;
+    let raf = 0;
+    let last = null;
+    const apply = () => {
+      raf = 0;
+      el.style.setProperty('--cx', `${last.clientX}px`);
+      el.style.setProperty('--cy', `${last.clientY}px`);
+      el.style.setProperty('--mx', (last.clientX / innerWidth - 0.5).toFixed(3));
+      el.style.setProperty('--my', (last.clientY / innerHeight - 0.5).toFixed(3));
+    };
+    const move = (e) => { last = e; if (!raf) raf = requestAnimationFrame(apply); };
+    const leave = () => { el.style.setProperty('--cx', '-999px'); el.style.setProperty('--mx', 0); el.style.setProperty('--my', 0); };
+    window.addEventListener('pointermove', move, { passive: true });
+    document.addEventListener('pointerleave', leave);
+    return () => { window.removeEventListener('pointermove', move); document.removeEventListener('pointerleave', leave); cancelAnimationFrame(raf); };
+  }, [root]);
+}
+
 // Landing: the whole page.
 export default function Landing({ onLogin }) {
   const root = useRef(null);
   useReveal(root);
+  useCursor(root);
   return (
     <div className="lp" ref={root}>
+      <div className="lp-spot" aria-hidden="true" />
       <header className="lp-nav">
         <a className="lp-logo" href="#top"><span className="lp-mark"><Bus size={20} /></span><span>Bus<b>Timetable</b></span></a>
         <nav aria-label="Sections"><a href="#problem">Problem</a><a href="#live">Live board</a><a href="#how">How it works</a><a href="#engines">Engines</a></nav>

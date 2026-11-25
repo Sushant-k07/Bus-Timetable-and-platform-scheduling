@@ -4,7 +4,7 @@
 
 const S = 26;                      // pixels per grid unit
 const C = Math.cos(Math.PI / 6);   // 30 degree isometric angle
-export const ORIGIN = { x: 420, y: 70 };
+export const ORIGIN = { x: 420, y: 150 };
 
 // p: screen point [sx, sy] for a grid point.
 export function p(x, y, z = 0) {
@@ -25,6 +25,26 @@ export function boxFaces(x, y, z, w, d, h) {
     left: pts([x, y + d, t], [x + w, y + d, t], [x + w, y + d, z], [x, y + d, z]),
     right: pts([x + w, y, t], [x + w, y + d, t], [x + w, y + d, z], [x + w, y, z]),
   };
+}
+
+// Face transforms: an SVG matrix that maps flat drawing units (u right,
+// v up) onto one face of the isometric world, so windows, wheels and signs
+// drawn as plain rects and circles land correctly on that face.
+const fix = (n) => n.toFixed(3);
+// side: the face that looks towards +y (u runs along x).
+export function side(x, y, z) {
+  const [e, f] = p(x, y, z);
+  return `matrix(${fix(C * S)} ${fix(0.5 * S)} 0 ${-S} ${fix(e)} ${fix(f)})`;
+}
+// front: the face that looks towards +x (u runs along y).
+export function front(x, y, z) {
+  const [e, f] = p(x, y, z);
+  return `matrix(${fix(-C * S)} ${fix(0.5 * S)} 0 ${-S} ${fix(e)} ${fix(f)})`;
+}
+// flat: the ground plane at height z (u along x, v along y).
+export function flat(x, y, z = 0) {
+  const [e, f] = p(x, y, z);
+  return `matrix(${fix(C * S)} ${fix(0.5 * S)} ${fix(-C * S)} ${fix(0.5 * S)} ${fix(e)} ${fix(f)})`;
 }
 
 // step: screen offset for moving `units` along the x axis (used to animate
