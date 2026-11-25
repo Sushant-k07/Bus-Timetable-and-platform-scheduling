@@ -42,6 +42,7 @@ export const Plus = (p) => (<Icon {...p}><path d="M12 5v14M5 12h14" /></Icon>);
 export const Edit = (p) => (<Icon {...p}><path d="M4 20h4L19 9l-4-4L4 16z" /></Icon>);
 export const Arrow = (p) => (<Icon {...p}><path d="M5 12h14M13 6l6 6-6 6" /></Icon>);
 export const Back = (p) => (<Icon {...p}><path d="M19 12H5M11 6l-6 6 6 6" /></Icon>);
+export const Swap = (p) => (<Icon {...p}><path d="M7 7h12l-3.5-3.5M17 17H5l3.5 3.5" /></Icon>);
 export const Search = (p) => (<Icon {...p}><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4 4" /></Icon>);
 export const Signal = (p) => (<Icon {...p}><path d="M5 18v-2M9.5 18v-5M14 18v-8M18.5 18V6" /></Icon>);
 export const Logout = (p) => (<Icon {...p}><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10" /></Icon>);

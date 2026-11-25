@@ -10,8 +10,9 @@ import Button from '../../components/Button.jsx';
 import Card from '../../components/Card.jsx';
 import Chip from '../../components/Chip.jsx';
 import Table from '../../components/Table.jsx';
-import { EmptyState, Field, Notice } from '../../components/Feedback.jsx';
-import { Arrow, Search as SearchIcon } from '../../components/icons/index.jsx';
+import { EmptyState, Notice } from '../../components/Feedback.jsx';
+import { Arrow } from '../../components/icons/index.jsx';
+import SearchBar from './SearchBar.jsx';
 import './passenger.css';
 
 // Search: onOpen({ trip_id, fare }) opens a trip; saved / onSaved keep the
@@ -24,7 +25,6 @@ export default function Search({ onOpen, saved, onSaved }) {
   const [error, setError] = useState(null);
 
   useEffect(() => { get('/api/stops').then(setStops).catch(setError); }, []);
-  const set = (k) => (e) => setQ({ ...q, [k]: e.target.value });
 
   // search: asks the API; keeps the result for the Back button.
   async function search(e) {
@@ -67,12 +67,7 @@ export default function Search({ onOpen, saved, onSaved }) {
   const to = stops.find((s) => String(s.stop_id) === q.to)?.name;
   return (
     <div className="stack">
-      <form className="card search-form" onSubmit={search}>
-        <Field label="From"><select value={q.from} onChange={set('from')} required><option value="">Choose a stop</option>{stops.map((s) => <option key={s.stop_id} value={s.stop_id}>{s.name}</option>)}</select></Field>
-        <Field label="To"><select value={q.to} onChange={set('to')} required><option value="">Choose a stop</option>{stops.filter((s) => String(s.stop_id) !== q.from).map((s) => <option key={s.stop_id} value={s.stop_id}>{s.name}</option>)}</select></Field>
-        <Field label="Date"><input type="date" value={q.date} onChange={set('date')} required /></Field>
-        <Button type="submit" variant="primary" icon={SearchIcon} disabled={loading}>Search</Button>
-      </form>
+      <SearchBar stops={stops} q={q} setQ={setQ} onSubmit={search} loading={loading} />
       <Notice kind="error">{errorText(error)}</Notice>
       {results === null && !loading ? (
         <Card><EmptyState>Choose where you are travelling from and to. Sample trips run on 20 Nov 2026.</EmptyState></Card>
