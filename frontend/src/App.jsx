@@ -1,6 +1,6 @@
 // App.jsx: picks the screen for the logged-in user's role (handbook 4.20,
 // NFR-05: each role sees only its own operations). Not logged in -> the
-// public home page (D26), or the login form once someone chooses to log in.
+// public home page (D26); the log-in card (D27) opens over it.
 // Each role screen renders its own AppShell, because only the operator has
 // a left nav and the conductor view is phone-width.
 
@@ -19,9 +19,12 @@ export default function App() {
   const { user, logout } = useAuth();
   const [login, setLogin] = useState(null); // null = home page, else { email }
   if (!user) {
-    return login
-      ? <Login initialEmail={login.email} onBack={() => setLogin(null)} />
-      : <Landing onLogin={(email = '') => { setLogin({ email }); window.scrollTo(0, 0); }} />;
+    return (
+      <>
+        <Landing onLogin={(email = '') => setLogin({ email })} />
+        {login && <Login key={login.email} initialEmail={login.email} onBack={() => setLogin(null)} />}
+      </>
+    );
   }
   const Screen = SCREENS[user.role];
   if (!Screen) return <p style={{ padding: 24 }}>Unknown role {user.role}. <button type="button" onClick={logout}>Log out</button></p>;
